@@ -31,6 +31,7 @@ from cryptography.hazmat.primitives.asymmetric.x25519 import X25519PrivateKey
 from pydantic import BaseModel, Field, field_validator
 
 from . import db
+from .aggregator import SERVICE_EMAILS
 from .xui import XUIClient, XUIError, v3_record_to_client
 
 PORT_RANGE = (20000, 60000)
@@ -927,7 +928,8 @@ async def _wait_node_ready(xui: XUIClient, node_id: int) -> None:
 def chosen_clients(records: list[dict[str, Any]], users_setting: dict[str, Any]) -> list[dict[str, Any]]:
     if users_setting["mode"] == "none":
         return []
-    records = [r for r in records if r.get("email")]
+    # the admin's service clients are no users (the check of connects attaches its own by itself)
+    records = [r for r in records if r.get("email") and r["email"] not in SERVICE_EMAILS]
     if users_setting["mode"] == "selected":
         wanted = set(users_setting["emails"])
         records = [r for r in records if r["email"] in wanted]

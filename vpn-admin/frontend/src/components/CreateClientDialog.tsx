@@ -18,7 +18,8 @@ export function CreateClientDialog({
   onClose: () => void;
   onChanged: () => void;
 }) {
-  const available = nodes.filter((n) => SUPPORTED_PROTOCOLS.includes(n.protocol));
+  // a cascade's exit takes only its entry: a user on it would connect to the exit directly
+  const available = nodes.filter((n) => SUPPORTED_PROTOCOLS.includes(n.protocol) && n.cascade?.role !== "exit");
   const [selected, setSelected] = useState<Set<string>>(() => new Set((preselected.length ? preselected : available.length === 1 ? available : []).map(nodeKey)));
   const [email, setEmail] = useState("");
   const [subId, setSubId] = useState("");

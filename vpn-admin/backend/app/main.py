@@ -9,7 +9,7 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import (backup, cdn, clients, connections, db, dns, egress, hosters, netload, nodes, passkeys, ping, probe, provision,
+from . import (backup, cascade, cdn, clients, connections, db, dns, egress, hosters, netload, nodes, passkeys, ping, probe, provision,
                site, system, tls, traffic)
 from .aggregator import overview_cache, pool
 from .config import settings
@@ -38,6 +38,7 @@ async def lifespan(_: FastAPI):
     checks = asyncio.create_task(probe.loop())
     route = asyncio.create_task(egress.loop())
     counting = asyncio.create_task(traffic.loop())
+    cascades = asyncio.create_task(cascade.loop())
     provision.resume_all()
     yield
     renewal.cancel()
@@ -45,6 +46,7 @@ async def lifespan(_: FastAPI):
     checks.cancel()
     route.cancel()
     counting.cancel()
+    cascades.cancel()
     await egress.shutdown()
     await pool.close_all()
 
@@ -203,6 +205,35 @@ async def egress_choose(body: EgressIn):
 @app.post("/api/egress/check", dependencies=[Depends(require_admin)])
 async def egress_check():
     return {"results": await egress.check()}
+
+
+# ---------- cascades: entry and exit on different servers ----------
+
+@app.get("/api/cascades", dependencies=[Depends(require_admin)])
+async def cascades_view():
+    return await cascade.view()
+
+
+@app.put("/api/cascades", dependencies=[Depends(require_admin)])
+async def cascade_save(body: cascade.CascadeIn):
+    try:
+        saved = await cascade.save(body)
+    except cascade.CascadeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return {"cascade": saved}
+
+
+@app.delete("/api/cascades/{cascade_id}", dependencies=[Depends(require_admin)])
+async def cascade_delete(cascade_id: int):
+    return {"problems": await cascade.remove(cascade_id)}
+
+
+@app.post("/api/cascades/{cascade_id}/check", dependencies=[Depends(require_admin)])
+async def cascade_check(cascade_id: int):
+    try:
+        return await cascade.check(cascade_id)
+    except cascade.CascadeError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
 
 
 # ---------- 3x-ui panels ----------

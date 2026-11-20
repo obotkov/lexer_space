@@ -307,6 +307,20 @@ class XUIClient:
     async def v3_node_probe(self, node_id: int) -> dict:
         return await self._call("POST", f"/panel/api/nodes/probe/{node_id}") or {}
 
+    async def xray_template(self) -> tuple[dict, str]:
+        """This panel's own Xray settings (outbounds, routing; a node keeps its own) and its outbound test URL."""
+        data = await self._call("POST", "/panel/api/xray/")
+        data = json.loads(data) if isinstance(data, str) else data or {}
+        config = data.get("xraySetting")
+        if not isinstance(config, dict):
+            raise XUIError("3x-ui не отдала настройки Xray")
+        return config, data.get("outboundTestUrl") or ""
+
+    async def set_xray_template(self, config: dict, test_url: str) -> None:
+        """Save the Xray settings; 3x-ui applies them at once (restarting Xray when it has to)."""
+        await self._call("POST", "/panel/api/xray/update",
+                         data={"xraySetting": json.dumps(config, ensure_ascii=False, indent=2), "outboundTestUrl": test_url})
+
     async def v3_node_inbounds(self, node: dict) -> list[dict]:
         """Inbounds of a (possibly unsaved) node, for selective import."""
         return await self._call("POST", "/panel/api/nodes/inbounds", json=node) or []

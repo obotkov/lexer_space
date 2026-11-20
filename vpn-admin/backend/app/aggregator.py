@@ -14,7 +14,7 @@ from .config import settings
 from .xui import XUIClient, XUIError, node_view, parse_json_field, subscription_base
 
 # the admin's own clients on the panels (probe.PROBE_EMAIL checks the connects): not users, so out of every list
-SERVICE_EMAILS = {"vpn-admin-probe"}
+SERVICE_EMAILS = {"vpn-admin-probe", "vpn-admin-cascade"}  # probe.PROBE_EMAIL, cascade.CASCADE_EMAIL
 
 
 class ClientPool:
@@ -229,6 +229,13 @@ def build_overview(fetched: list[dict[str, Any]]) -> dict[str, Any]:
 
         # a v3 main panel runs inbounds on its nodes too: name the server that actually hosts each one
         node_names = {n.get("id"): n.get("name") or f"узел #{n.get('id')}" for n in item["children"]}
+        server_name = lambda node_id: node_names.get(node_id, f"узел #{node_id}") if node_id else panel.name  # noqa: E731
+        cascade: dict[Any, dict[str, Any]] = {}  # inbound id -> its part in a cascade (see cascade.py)
+        for c in db.list_cascades(panel.id):
+            for inbound_id in c["inbound_ids"]:
+                cascade[inbound_id] = {"role": "entry", "id": c["id"], "server": server_name(c["exit_node_id"])}
+            if c["exit_inbound_id"]:
+                cascade[c["exit_inbound_id"]] = {"role": "exit", "id": c["id"], "server": server_name(c["entry_node_id"])}
         for inbound in item["inbounds"]:
             stream = parse_json_field(inbound.get("streamSettings"))
             attached = per_inbound.get(inbound.get("id"), [])
@@ -237,7 +244,8 @@ def build_overview(fetched: list[dict[str, Any]]) -> dict[str, Any]:
                 "panel_id": panel.id,
                 "panel_name": panel.name,
                 "node_id": node_id,
-                "server": node_names.get(node_id, f"узел #{node_id}") if node_id else panel.name,
+                "server": server_name(node_id),
+                "cascade": cascade.get(inbound.get("id")),
                 "id": inbound.get("id"),
                 "remark": inbound.get("remark", ""),
                 "protocol": inbound.get("protocol", ""),

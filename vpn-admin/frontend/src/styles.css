@@ -591,3 +591,15 @@ code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 1
 .traffic-days-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
 .traffic-days .days-bar { max-width: 22px; }
 .days-max { position: absolute; top: 0; left: 0; pointer-events: none; }
+
+.section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.section-head .section-title { margin-bottom: 0; }
+.cascade-intro { margin: 6px 0 12px; max-width: 900px; }
+.cascade-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 16px; }
+.cascade-path { display: grid; gap: 2px; }
+.cascade-path .mono { overflow-wrap: anywhere; }
+.cascade-note { color: var(--accent); }
+.cascade-firewall summary { cursor: pointer; color: var(--accent); }
+.cascade-firewall .log { margin: 8px 0; max-height: none; white-space: pre; word-break: normal; overflow-x: auto; }
+.cascades { margin-bottom: 8px; }
+.cascades .section-title { margin-top: 0; }

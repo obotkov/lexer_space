@@ -93,6 +93,55 @@ export interface EgressRoute {
   options: EgressOption[];
 }
 
+export interface CascadeServer {
+  node_id: number;
+  name: string;
+  /** why it cannot be an entry ("" if it can): the admin edits the entry's own Xray settings */
+  entry_reason: string;
+}
+
+export interface CascadePanel {
+  id: number;
+  name: string;
+  error: string | null;
+  servers: CascadeServer[];
+}
+
+export interface Cascade {
+  id: number;
+  panel_id: number;
+  panel_name: string;
+  entry_node_id: number;
+  exit_node_id: number;
+  entry_name: string;
+  exit_name: string;
+  entry_ip: string;
+  exit_ip: string;
+  exit_inbound_id: number;
+  exit_port: number;
+  inbound_ids: number[];
+  ru_direct: boolean;
+  error: string;
+  applied_at: number;
+  /** commands for the exit server that let only the entry reach its service port */
+  firewall: string[];
+}
+
+export interface CascadeIn {
+  panel_id: number;
+  entry_node_id: number;
+  exit_node_id: number;
+  inbound_ids: number[];
+  ru_direct: boolean;
+}
+
+export interface CascadeCheck {
+  ok: boolean;
+  ip?: string;
+  via: string;
+  error?: string;
+}
+
 export interface EgressCheck {
   name: string;
   ok: boolean;
@@ -224,6 +273,8 @@ export interface Node {
   expiry_time: number;
   clients: number;
   online: number;
+  /** its part in a cascade: an entry whose traffic goes out from `server`, or the exit's service connect for entry `server` */
+  cascade: { role: "entry" | "exit"; id: number; server: string } | null;
 }
 
 export interface Client {
@@ -1050,6 +1101,10 @@ export const api = {
   replacements: () => request<{ items: ServerReplacement[] }>("GET", "/api/replacements"),
   egress: () => request<EgressRoute>("GET", "/api/egress"),
   setEgress: (panelId: number, inboundId: number) => request<EgressRoute>("PUT", "/api/egress", { panel_id: panelId, inbound_id: inboundId }),
+  cascades: () => request<{ panels: CascadePanel[]; cascades: Cascade[] }>("GET", "/api/cascades"),
+  saveCascade: (body: CascadeIn) => request<{ cascade: Cascade }>("PUT", "/api/cascades", body),
+  deleteCascade: (id: number) => request<{ problems: string[] }>("DELETE", `/api/cascades/${id}`),
+  checkCascade: (id: number) => request<CascadeCheck>("POST", `/api/cascades/${id}/check`),
   checkEgress: () => request<{ results: EgressCheck[] }>("POST", "/api/egress/check"),
   passkeyAvailable: () => request<{ available: boolean }>("GET", "/api/auth/passkey"),
   passkeyLoginOptions: () => request<PasskeyOptions>("POST", "/api/auth/passkey/options"),

@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { api, SUPPORTED_PROTOCOLS, type Node, type Overview } from "../api";
+import { Cascades } from "../components/Cascades";
 import { CreateClientDialog } from "../components/CreateClientDialog";
 import { Switch } from "../components/NodeDialog";
 import { Empty, TrafficBar } from "../components/ui";
@@ -75,6 +76,8 @@ export function Connections({ data, onChanged }: { data: Overview; onChanged: ()
 
   return (
     <>
+      <Cascades data={data} onChanged={onChanged} />
+      <h2 className="section-title">Все коннекты</h2>
       <div className="toolbar">
         <input className="input" placeholder="Поиск: название, сервер, протокол, порт" value={query} onChange={(e) => setQuery(e.target.value)} />
         {servers.length > 1 && (
@@ -128,6 +131,8 @@ export function Connections({ data, onChanged }: { data: Overview; onChanged: ()
                   <td>
                     {n.server}
                     {n.node_id > 0 && <div className="muted small">узел панели {n.panel_name}</div>}
+                    {n.cascade?.role === "entry" && <div className="cascade-note small">выход в интернет: {n.cascade.server}</div>}
+                    {n.cascade?.role === "exit" && <div className="cascade-note small">служебный: выход каскада для {n.cascade.server}</div>}
                   </td>
                   <td>
                     <span className="tag">{n.protocol}</span>
@@ -146,7 +151,7 @@ export function Connections({ data, onChanged }: { data: Overview; onChanged: ()
                   <td className="small">{formatExpiry(n.expiry_time)}</td>
                   <td>
                     <div className="row-actions">
-                      {SUPPORTED_PROTOCOLS.includes(n.protocol) && (
+                      {SUPPORTED_PROTOCOLS.includes(n.protocol) && n.cascade?.role !== "exit" && (
                         <button className="btn btn-small" onClick={() => setAddingTo(n)}>
                           + Клиент
                         </button>

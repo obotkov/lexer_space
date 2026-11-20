@@ -24,7 +24,7 @@ from urllib.parse import urlsplit
 
 import httpx
 
-from . import db, hosters
+from . import cascade, db, hosters
 from .aggregator import SERVICE_EMAILS, overview_cache, pool
 from .xray_links import Link, LinkError, parse
 from .xui import XUIClient, XUIError, parse_json_field
@@ -371,7 +371,8 @@ async def _panel(panel: db.Panel, now: int) -> dict[str, Any]:
             return out
         inbounds = await xui.inbounds()
         nodes = {n.get("id"): n for n in await xui.v3_nodes()}
-        refused, fresh = await _ensure_client(xui, inbounds)
+        exits = cascade.exit_ids(panel.id)  # a cascade's exit answers only its entry; the entry's check goes through it
+        refused, fresh = await _ensure_client(xui, [i for i in inbounds if i.get("id") not in exits])
         if fresh:
             _attached_at[panel.id] = time.monotonic()
         raw_links = await xui.v3_client_links(PROBE_EMAIL)
@@ -395,7 +396,7 @@ async def _panel(panel: db.Panel, now: int) -> dict[str, Any]:
                           "error": str(exc), "server": "", "server_kind": "main", "protocol": scheme})
             continue
         inbound = _match(link, inbounds)
-        if inbound and not inbound.get("enable", True):
+        if inbound and (not inbound.get("enable", True) or inbound.get("id") in exits):
             continue  # the panel keeps giving links to a connect switched off: nothing answers on them
         view = _inbound_view(panel, inbound, nodes) if inbound else {
             "inbound_id": None, "remark": link.remark, "protocol": link.protocol, "network": link.network,
@@ -421,7 +422,7 @@ async def _panel(panel: db.Panel, now: int) -> dict[str, Any]:
         items.append(item)
 
     for inbound in inbounds:
-        if inbound.get("id") in seen or not inbound.get("enable", True):
+        if inbound.get("id") in seen or not inbound.get("enable", True) or inbound.get("id") in exits:
             continue
         view = _inbound_view(panel, inbound, nodes)
         item = {**view, "key": f"{panel.id}:{inbound.get('id')}:0", "ms": None}

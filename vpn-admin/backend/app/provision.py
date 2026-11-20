@@ -888,6 +888,11 @@ async def _step_connect(p: db.Provision) -> None:
     _log(p, "Узел добавлен в основную панель")
 
 
+async def node_panel(p: db.Provision) -> XUIClient:
+    """The node's own 3x-ui: its Xray settings (outbounds, routing) live there, not in the main panel."""
+    return XUIClient(_node_url(p, p.ip), p.username, p.secrets["password"], await _trust_node(p))
+
+
 def _adopted(p: db.Provision) -> bool:
     """Set up on a server the admin did not create (see adopt: only those jobs keep the node's ports in the labels)."""
     return bool(p.in_place) and "ports" in p.labels

@@ -36,10 +36,12 @@ SECTIONS: dict[str, dict[str, Any]] = {
     "templates": {"title": "Подключения", "tables": ["connection_templates"], "settings": "connections."},
     "provisions": {"title": "Созданные серверы", "tables": ["provisions"], "needs": ["panels", "hosters"]},
     "replacements": {"title": "История замен серверов", "tables": ["server_replacements"]},
+    "cascades": {"title": "Каскады (вход и выход на разных серверах)", "tables": ["cascades"], "needs": ["panels"]},
     "site": {"title": "Свой шаблон сайта-заглушки", "tables": []},
 }
 NAME_COLUMNS = {"panels": "name", "hosters": "name", "dns_accounts": "name", "cdn_accounts": "name",
-                "connection_templates": "remark", "provisions": "name", "server_replacements": "name"}
+                "connection_templates": "remark", "provisions": "name", "server_replacements": "name",
+                "cascades": "id"}
 
 
 class BackupError(Exception):
@@ -138,6 +140,8 @@ def _names(key: str, part: dict[str, Any]) -> list[str]:
         column = NAME_COLUMNS[table]
         for row in part.get(table) or []:
             label = str(row.get(column) or row.get("id"))
+            if table == "cascades":
+                label = f"каскад #{label}"
             if table in ("hosters", "dns_accounts", "cdn_accounts"):
                 label = f"{label} ({row.get('provider', '')})"
             names.append(label)

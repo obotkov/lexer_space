@@ -131,6 +131,20 @@ CREATE TABLE IF NOT EXISTS passkeys (
     created_at    INTEGER NOT NULL,
     last_used_at  INTEGER NOT NULL DEFAULT 0
 );
+
+CREATE TABLE IF NOT EXISTS cascades (
+    id              INTEGER PRIMARY KEY AUTOINCREMENT,
+    panel_id        INTEGER NOT NULL,
+    entry_node_id   INTEGER NOT NULL,
+    exit_node_id    INTEGER NOT NULL,
+    exit_inbound_id INTEGER NOT NULL DEFAULT 0,
+    inbound_ids     TEXT    NOT NULL DEFAULT '[]',
+    ru_direct       INTEGER NOT NULL DEFAULT 1,
+    error           TEXT    NOT NULL DEFAULT '',
+    applied_at      INTEGER NOT NULL DEFAULT 0,
+    created_at      INTEGER NOT NULL,
+    UNIQUE (panel_id, entry_node_id)
+);
 """
 
 # Columns added after a table first shipped: table -> [(name, definition)]
@@ -667,3 +681,46 @@ def traffic_started() -> int:
 def prune_traffic(before: int) -> None:
     with connect() as conn:
         conn.execute("DELETE FROM traffic_hourly WHERE hour < ?", (before,))
+
+
+def _cascade(row: sqlite3.Row) -> dict:
+    return {**dict(row), "inbound_ids": json.loads(row["inbound_ids"]), "ru_direct": bool(row["ru_direct"])}
+
+
+def list_cascades(panel_id: int | None = None) -> list[dict]:
+    with connect() as conn:
+        rows = conn.execute("SELECT * FROM cascades" + (" WHERE panel_id = ?" if panel_id is not None else "")
+                            + " ORDER BY id", () if panel_id is None else (panel_id,)).fetchall()
+    return [_cascade(r) for r in rows]
+
+
+def get_cascade(cascade_id: int) -> dict | None:
+    with connect() as conn:
+        row = conn.execute("SELECT * FROM cascades WHERE id = ?", (cascade_id,)).fetchone()
+    return _cascade(row) if row else None
+
+
+def save_cascade(panel_id: int, entry_node_id: int, exit_node_id: int, inbound_ids: list[int], ru_direct: bool) -> dict:
+    """One per entry server: choosing another exit for it replaces the old one."""
+    with connect() as conn:
+        conn.execute(
+            "INSERT INTO cascades (panel_id, entry_node_id, exit_node_id, inbound_ids, ru_direct, created_at) "
+            "VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (panel_id, entry_node_id) DO UPDATE SET "
+            "exit_node_id = excluded.exit_node_id, inbound_ids = excluded.inbound_ids, ru_direct = excluded.ru_direct",
+            (panel_id, entry_node_id, exit_node_id, json.dumps(inbound_ids), int(ru_direct), int(time.time())))
+        row = conn.execute("SELECT * FROM cascades WHERE panel_id = ? AND entry_node_id = ?",
+                           (panel_id, entry_node_id)).fetchone()
+    return _cascade(row)
+
+
+def update_cascade(cascade_id: int, **fields) -> None:
+    if "inbound_ids" in fields:
+        fields["inbound_ids"] = json.dumps(fields["inbound_ids"])
+    with connect() as conn:
+        conn.execute(f"UPDATE cascades SET {', '.join(f'{k} = ?' for k in fields)} WHERE id = ?",
+                     (*fields.values(), cascade_id))
+
+
+def delete_cascade(cascade_id: int) -> None:
+    with connect() as conn:
+        conn.execute("DELETE FROM cascades WHERE id = ?", (cascade_id,))
