@@ -16,6 +16,7 @@ import { Switch } from "../components/NodeDialog";
 const NET_LABEL: Record<ConnectionNet, string> = { tcp: "TCP", udp: "UDP", both: "TCP+UDP" };
 
 const OPTION_LABELS: Record<string, { label: string; hint?: string }> = {
+  mask: { label: "Под какой сайт маскироваться" },
   sni: { label: "Сайт для маскировки (SNI)", hint: "Чужой сайт с TLS 1.3 и HTTP/2. Несколько через запятую: каждому серверу достанется случайный" },
   fingerprint: { label: "Отпечаток TLS-клиента (fingerprint)" },
   flow: {
@@ -66,6 +67,12 @@ const KIND_OPTION_LABELS: Record<string, Record<string, { label: string; hint?: 
   },
 };
 
+// the sni field under the server's own decoy page: only for servers that do not have one
+const STUB_FALLBACK = {
+  label: "Запасной сайт для маскировки (SNI)",
+  hint: "Для сервера без сайта-заглушки с HTTPS (без домена, сертификата или заглушки): чужой сайт с TLS 1.3 и HTTP/2, несколько через запятую",
+};
+
 const CHOICE_LABELS: Record<string, Record<string, string>> = {
   flow: { "xtls-rprx-vision": "xtls-rprx-vision", "": "без flow" },
   variant: { classic: "Классические: AmneziaVPN, Mihomo, роутеры Keenetic", full: "AmneziaWG 3.1: только приложения AmneziaVPN/AmneziaWG" },
@@ -84,7 +91,7 @@ function summary(t: ConnectionTemplate): string {
   const o = t.options;
   switch (t.kind) {
     case "vless_reality":
-      return `${o.sni} · ${o.fingerprint}${o.flow ? ` · ${o.flow}` : ""}`;
+      return `${o.mask === "stub" ? "сайт-заглушка сервера" : o.sni} · ${o.fingerprint}${o.flow ? ` · ${o.flow}` : ""}`;
     case "vless_xhttp_reality":
       return `${o.sni} · ${o.mode}${o.path ? ` · ${o.path}` : ""}`;
     case "vless_tcp_tls":
@@ -721,8 +728,31 @@ function TemplateDialog({
         </small>
 
         {Object.entries(kind.options).map(([name, spec]) => {
-          const meta = KIND_OPTION_LABELS[kindId]?.[name] ?? OPTION_LABELS[name] ?? { label: name };
+          const meta =
+            name === "sni" && options.mask === "stub"
+              ? STUB_FALLBACK
+              : (KIND_OPTION_LABELS[kindId]?.[name] ?? OPTION_LABELS[name] ?? { label: name });
           const value = options[name];
+          if (name === "mask") {
+            return (
+              <div key={name} className="field">
+                <span>{meta.label}</span>
+                <div className="segmented">
+                  <button type="button" className={value === "stub" ? "" : "active"} onClick={() => set(name, "site")}>
+                    Чужой сайт
+                  </button>
+                  <button type="button" className={value === "stub" ? "active" : ""} onClick={() => set(name, "stub")}>
+                    Сайт-заглушка сервера
+                  </button>
+                </div>
+                <small className="muted">
+                  {value === "stub"
+                    ? "Кто подключается не как клиент, видит сайт-заглушку сервера на его домене с настоящим сертификатом. Нужны домен сервера, сертификат Let's Encrypt на него и сайт-заглушка: админка поднимает у неё HTTPS при установке сервера. Серверам, установленным до версии 0.55.0, нужна переустановка."
+                    : "Кто подключается не как клиент, видит чужой сайт из списка ниже: REALITY пересылает ему соединение."}
+                </small>
+              </div>
+            );
+          }
           if (name === "cdn_account_id") {
             return (
               <label key={name} className="field">

@@ -81,7 +81,10 @@ Kind = Literal["vless_reality", "vless_xhttp_reality", "vless_tcp_tls", "vless_w
 
 # kind → option → (default, allowed values or None for free text / numbers)
 OPTIONS: dict[str, dict[str, tuple[Any, list[Any] | None]]] = {
-    "vless_reality": {"sni": ("www.microsoft.com", None), "fingerprint": ("chrome", FINGERPRINTS),
+    # mask: under whose site REALITY hides, a foreign one from sni or the server's own decoy page (sni is then
+    # the fallback for a server without one)
+    "vless_reality": {"mask": ("site", ["site", "stub"]), "sni": ("www.microsoft.com", None),
+                      "fingerprint": ("chrome", FINGERPRINTS),
                       "flow": ("xtls-rprx-vision", ["xtls-rprx-vision", ""]), "short_ids": (1, None)},
     "vless_xhttp_reality": {"sni": ("www.microsoft.com", None), "fingerprint": ("chrome", FINGERPRINTS),
                             "mode": ("auto", ["auto", "packet-up", "stream-up", "stream-one"]), "path": ("", None)},
@@ -392,6 +395,7 @@ class Target:
     stub_html: str = ""  # decoy page for Hysteria2 masquerade
     ip: str = ""         # the server's public address, for what must listen on it alone (DNS on 53)
     region: str = ""     # region label, for {region}, {flag}, {country} and {city} in remarks
+    stub_tls: str = ""   # host:port where the decoy page answers HTTPS with the domain's certificate, else ""
 
     @property
     def macros(self) -> dict[str, str]:
@@ -431,9 +435,9 @@ def _tls(t: Target, alpn: list[str], fingerprint: str = "chrome") -> dict[str, A
             "certificates": [{"certificateFile": t.cert_file, "keyFile": t.key_file}], "settings": settings}
 
 
-def _reality(sni: str, fingerprint: str, short_ids: int = 1) -> dict[str, Any]:
+def _reality(sni: str, fingerprint: str, short_ids: int = 1, target: str = "") -> dict[str, Any]:
     private, public_key = _x25519(urlsafe=True)
-    return {"show": False, "xver": 0, "target": f"{sni}:443", "serverNames": [sni], "privateKey": private,
+    return {"show": False, "xver": 0, "target": target or f"{sni}:443", "serverNames": [sni], "privateKey": private,
             "minClientVer": "", "maxClientVer": "", "maxTimediff": 0,
             "shortIds": [secrets.token_hex(8) for _ in range(short_ids)],
             "settings": {"publicKey": public_key, "fingerprint": fingerprint, "serverName": "", "spiderX": "/"}}
@@ -461,6 +465,15 @@ def _awg_obfuscation(variant: str) -> dict[str, Any]:
     return o
 
 
+def wears_stub(options: dict[str, Any], t: Target) -> bool:
+    """REALITY under the server's own decoy page: it needs the page over HTTPS with a certificate for the domain."""
+    return options.get("mask") == "stub" and bool(t.stub_tls and t.tls_name)
+
+
+STUB_MISSING = ("у сервера нет сайта-заглушки с HTTPS (нужны домен, сертификат Let's Encrypt на него и сайт-заглушка, "
+                "установленные версией 0.55.0 и новее): маскировка под запасной сайт")
+
+
 def build(item: dict[str, Any], t: Target, node_id: int) -> dict[str, Any]:
     """The /panel/api/inbounds/add body for one planned template on one node; clients are attached later."""
     kind, o = item["kind"], item["options"]
@@ -468,8 +481,9 @@ def build(item: dict[str, Any], t: Target, node_id: int) -> dict[str, Any]:
     stream: dict[str, Any] = {"network": "tcp", "security": "none"}
     if kind == "vless_reality":
         settings = {"clients": [], "decryption": "none", "fallbacks": []}
+        sni, target = (t.tls_name, t.stub_tls) if wears_stub(o, t) else (_pick(o["sni"]), "")
         stream = {"network": "tcp", "security": "reality", "externalProxy": [],
-                  "realitySettings": _reality(_pick(o["sni"]), o["fingerprint"], o["short_ids"]),
+                  "realitySettings": _reality(sni, o["fingerprint"], o["short_ids"], target),
                   "tcpSettings": {"acceptProxyProtocol": False, "header": {"type": "none"}}}
     elif kind == "vless_xhttp_reality":
         settings = {"clients": [], "decryption": "none"}
@@ -574,6 +588,11 @@ def build(item: dict[str, Any], t: Target, node_id: int) -> dict[str, Any]:
             "expiryTime": 0, "total": 0, "nodeId": node_id}
 
 
+def wears_old_stub(inbound: dict[str, Any]) -> bool:
+    reality = parse_stream(inbound.get("streamSettings")).get("realitySettings")
+    return isinstance(reality, dict) and str(reality.get("target") or "").startswith("127.0.0.1:")
+
+
 def follow_server(inbound: dict[str, Any], t: Target, old_ip: str) -> bool:
     """A kept inbound on a freshly installed server: what it took from the old install follows the new one (the IP it
     listens on, the certificate's files and pin). Says whether anything changed; other inbound settings stay."""
@@ -583,6 +602,16 @@ def follow_server(inbound: dict[str, Any], t: Target, old_ip: str) -> bool:
         changed = True
     raw = inbound.get("streamSettings")
     stream = parse_stream(raw)
+    reality = stream.get("realitySettings")
+    if wears_old_stub(inbound):
+        # under the old install's decoy page: the new one's, or the default foreign site if it has none
+        wanted = ((t.stub_tls, [t.tls_name]) if t.stub_tls and t.tls_name
+                  else (f"{OPTIONS['vless_reality']['sni'][0]}:443", [OPTIONS["vless_reality"]["sni"][0]]))
+        if (reality.get("target"), reality.get("serverNames")) != wanted:
+            reality["target"], reality["serverNames"] = wanted
+            inbound["streamSettings"] = json.dumps(stream) if isinstance(raw, str) else stream
+            changed = True
+        return changed
     tls = stream.get("tlsSettings")
     own = {"/root/cert/le.crt", "/root/cert/panel.crt"}
     certificates = (tls or {}).get("certificates") or []
@@ -674,7 +703,8 @@ def _sample_targets() -> list[Target]:
     """Servers as different as they come: a domain with Let's Encrypt and an IP with the self-signed fallback."""
     region = "🇩🇪 Германия, Франкфурт"
     return [Target(server="example", tls_name="vpn.example.com", cert_file="/root/cert/le.crt",
-                   key_file="/root/cert/le.key", pin_hex="", stub_html="<html>a</html>", region=region),
+                   key_file="/root/cert/le.key", pin_hex="", stub_html="<html>a</html>", region=region,
+                   stub_tls="127.0.0.1:8443"),
             Target(server="example", tls_name="", cert_file="/root/cert/panel.crt", key_file="/root/cert/panel.key",
                    pin_hex="ab" * 32, stub_html="<html>b</html>", region=region)]
 
@@ -832,6 +862,7 @@ def _form_of(kind: str, inbound: dict[str, Any]) -> dict[str, Any]:
     reality = stream.get("realitySettings") if isinstance(stream.get("realitySettings"), dict) else {}
     tls = stream.get("tlsSettings") if isinstance(stream.get("tlsSettings"), dict) else {}
     found = {
+        "mask": "stub" if str(reality.get("target") or reality.get("dest") or "").startswith("127.0.0.1:") else None,
         "sni": ", ".join(n for n in reality.get("serverNames") or [] if isinstance(n, str))
         if reality else tls.get("serverName"),
         "fingerprint": ((reality.get("settings") or tls.get("settings") or {}) or {}).get("fingerprint"),
@@ -1061,6 +1092,8 @@ async def rollout(xui: XUIClient, node_id: int, items: list[dict[str, Any]], tar
             created = await xui.v3_add_inbound(build(item, target, node_id))
             item.update(inbound_id=created.get("id"), error="")
             log(f"Подключение {name} создано")
+            if item["kind"] == "vless_reality" and item["options"].get("mask") == "stub" and not wears_stub(item["options"], target):
+                log(f"Подключение {name}: {STUB_MISSING}")
         except (XUIError, TemplateError) as exc:
             item["error"] = str(exc)
             log(f"Подключение {name} не создано: {exc}")

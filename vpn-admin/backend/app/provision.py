@@ -59,6 +59,7 @@ log = logging.getLogger("vpn-admin.provision")
 
 XUI_IMAGE = "ghcr.io/mhsanaei/3x-ui:latest"
 STUB_IMAGE = "nginx:alpine"
+STUB_TLS_PORTS = (8443, 9443)  # loopback only; the first one the panel does not take
 SSH_KEY_COMMENT = "vpn-admin-setup"
 STEPS = ["create", "boot", "install", "connect", "connections", "retire", "done"]
 IN_PLACE_STEPS = ["rebuild", "boot", "install", "connect", "connections", "retire", "done"]
@@ -300,11 +301,12 @@ def _stub_script(p: db.Provision) -> str:
         return 'ACME_MODE="--standalone --httpport 80"\n'
     return f"""
 # decoy page on port 80; Let's Encrypt checks are answered from /opt/vpn-stub/acme
-mkdir -p /opt/vpn-stub/html /opt/vpn-stub/acme
+mkdir -p /opt/vpn-stub/html /opt/vpn-stub/acme /opt/vpn-stub/conf.d
+rm -f /opt/vpn-stub/conf.d/tls.conf  # HTTPS for REALITY comes back below, once the certificate is there
 cat > /opt/vpn-stub/html/index.html <<'VPN_ADMIN_STUB_HTML'
 {html.strip()}
 VPN_ADMIN_STUB_HTML
-cat > /opt/vpn-stub/default.conf <<'NGINX'
+cat > /opt/vpn-stub/conf.d/default.conf <<'NGINX'
 server {{
     listen 80 default_server;
     server_name _;
@@ -318,7 +320,7 @@ stage "Запускаю сайт-заглушку на порту 80"
 if retry docker pull {STUB_IMAGE}; then
   docker run -d --name vpn-stub --restart unless-stopped --network host \\
     -v /opt/vpn-stub/html:/usr/share/nginx/html:ro -v /opt/vpn-stub/acme:/var/www/acme:ro \\
-    -v /opt/vpn-stub/default.conf:/etc/nginx/conf.d/default.conf:ro {STUB_IMAGE}
+    -v /opt/vpn-stub/conf.d:/etc/nginx/conf.d:ro -v /opt/3x-ui/cert:/etc/vpn-cert:ro {STUB_IMAGE}
   if command -v ufw >/dev/null && ufw status | grep -q "Status: active"; then ufw allow 80/tcp; fi
 fi
 if docker ps --format '{{{{.Names}}}}' | grep -qx vpn-stub; then
@@ -336,6 +338,7 @@ def _certificate_script(p: db.Provision) -> str:
 # TLS for the panel: Let's Encrypt, the self-signed certificate from the admin as the fallback
 CERT=/root/cert/panel.crt KEY=/root/cert/panel.key
 DOMAIN={shlex.quote(p.domain) if p.domain else "''"}
+DOMAIN_CERT=0
 IP=$(ip -4 route get 1.1.1.1 2>/dev/null | sed -n 's/.* src \\([0-9.]*\\).*/\\1/p')
 ACME=/root/.acme.sh/acme.sh
 le_issue() {{  # $1: domain or IP, the rest: extra acme.sh options
@@ -346,7 +349,7 @@ le_issue() {{  # $1: domain or IP, the rest: extra acme.sh options
   fi
   # the reload fails while the panel is not running yet: the installed files are what counts
   "$ACME" --install-cert -d "$name" --key-file /opt/3x-ui/cert/le.key --fullchain-file /opt/3x-ui/cert/le.crt \\
-    --reloadcmd "docker restart 3x-ui" || true
+    --reloadcmd "docker restart 3x-ui; docker exec vpn-stub nginx -s reload 2>/dev/null; true" || true
   chmod 600 /opt/3x-ui/cert/le.key 2>/dev/null
   [ -s /opt/3x-ui/cert/le.crt ] && [ -s /opt/3x-ui/cert/le.key ] && CERT=/root/cert/le.crt KEY=/root/cert/le.key
 }}
@@ -365,7 +368,7 @@ if [ "$PUBLIC" = 1 ] && retry sh -c 'apt-get -o DPkg::Lock::Timeout=300 update -
   if [ -n "$DOMAIN" ]; then
     stage "Жду A-запись $DOMAIN → $IP (до {DNS_WAIT // 60} минут)"
     for i in $(seq {DNS_WAIT // 20}); do dns_points_here && break; sleep 20; done
-    dns_points_here && le_issue "$DOMAIN"
+    dns_points_here && le_issue "$DOMAIN" && DOMAIN_CERT=1
   fi
   [ "$CERT" = /root/cert/panel.crt ] && le_issue "$IP" --certificate-profile shortlived --days 3
 fi
@@ -373,6 +376,46 @@ case "$CERT" in
   /root/cert/le.crt) stage "Сертификат Let's Encrypt получен" ;;
   *) stage "Let's Encrypt сертификат не выдал: панель будет на самоподписанном" ;;
 esac
+"""
+
+
+def stub_tls_port(p: db.Provision) -> int:
+    """Where the decoy page answers HTTPS on the server itself, for REALITY to borrow: not a port the panel takes."""
+    return next(port for port in STUB_TLS_PORTS if port not in (p.port, p.sub_port))
+
+
+def _stub_tls_script(p: db.Provision) -> str:
+    """The decoy page over HTTPS with the domain's certificate, on the loopback only: a REALITY inbound that wears the
+    server's own site sends whoever is not its client there, so a check of the server sees a real site with a real
+    certificate for its name. Reported to the admin as a fact; without a domain certificate there is none."""
+    if not p.site_template or not p.domain:
+        return ""
+    port = stub_tls_port(p)
+    return f"""
+# HTTPS of the decoy page on 127.0.0.1:{port}: what REALITY shows those who are not its clients
+if [ "$DOMAIN_CERT" = 1 ] && docker ps --format '{{{{.Names}}}}' | grep -qx vpn-stub; then
+  stage "Включаю HTTPS у сайта-заглушки для маскировки REALITY"
+  cat > /opt/vpn-stub/conf.d/tls.conf <<'NGINX'
+server {{
+    listen 127.0.0.1:{port} ssl;
+    http2 on;
+    server_name _;
+    server_tokens off;
+    ssl_certificate /etc/vpn-cert/le.crt;
+    ssl_certificate_key /etc/vpn-cert/le.key;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    location / {{ root /usr/share/nginx/html; try_files $uri /index.html; }}
+}}
+NGINX
+  if docker exec vpn-stub nginx -t >/dev/null 2>&1 && docker exec vpn-stub nginx -s reload && sleep 2 \\
+     && curl -fsS --tlsv1.3 --http2 --resolve "$DOMAIN:{port}:127.0.0.1" "https://$DOMAIN:{port}/" -o /dev/null; then
+    fact "stub_tls=127.0.0.1:{port}"
+    stage "Сайт-заглушка отвечает по HTTPS (TLS 1.3, HTTP/2) для маскировки REALITY"
+  else
+    rm -f /opt/vpn-stub/conf.d/tls.conf; docker exec vpn-stub nginx -s reload 2>/dev/null || true
+    stage "HTTPS у сайта-заглушки не заработал: REALITY с маскировкой под неё возьмёт запасной сайт"
+  fi
+fi
 """
 
 
@@ -406,6 +449,8 @@ export DEBIAN_FRONTEND=noninteractive HOME=/root
 
 # "vpn-admin-stage:" lines are what the admin shows in the job's log
 stage() {{ echo "vpn-admin-stage: $*"; }}
+# "vpn-admin-fact: name=value" lines tell the admin what the install could set up
+fact() {{ echo "vpn-admin-fact: $*"; }}
 retry() {{ for i in 1 2 3 4 5 6; do "$@" && return 0; echo "retry $i: $*"; stage "Не получилось (попытка $i из 6), повторяю через 20 с"; sleep 20; done; return 1; }}
 
 if command -v cloud-init >/dev/null; then
@@ -449,7 +494,7 @@ stage "Скачиваю образ 3x-ui"
 retry docker pull {XUI_IMAGE} || exit 1
 
 docker rm -f 3x-ui >/dev/null 2>&1 || true
-{_stub_script(p)}{_certificate_script(p)}
+{_stub_script(p)}{_certificate_script(p)}{_stub_tls_script(p)}
 stage "Настраиваю и запускаю 3x-ui"
 docker run --rm --entrypoint /app/x-ui -v /opt/3x-ui/db:/etc/x-ui -v /opt/3x-ui/cert:/root/cert {XUI_IMAGE} \\
   setting -port {p.port} -username {p.username} -password {p.secrets["password"]} -webBasePath {p.base_path} \\
@@ -676,7 +721,7 @@ async def _install_over_ssh(p: db.Provision, fresh: bool) -> None:
                             if status["running"]:
                                 _log(p, "Останавливаю незавершённую установку на сервере")
                             await conn.run(_launch_script(), input=install_script(p), check=True, timeout=60)
-                            status = {"running": True, "stages": [], "exit": None}
+                            status = {"running": True, "stages": [], "exit": None, "facts": {}}
                             _log(p, "SSH-подключение есть, установка запущена на сервере: Docker, 3x-ui"
                                     + (", сайт-заглушка" if p.site_template else "") + " и сертификат")
                     while True:
@@ -697,6 +742,11 @@ async def _install_over_ssh(p: db.Provision, fresh: bool) -> None:
                         tail = (await conn.run(f"tail -n 15 {NODE_LOG}", check=False)).stdout
                         raise ProvisionError(f"Установка на сервере завершилась с ошибкой (код {status['exit']}). "
                                              f"Конец журнала {NODE_LOG}: {str(tail).strip()[-1500:]}")
+                    # what this install set up; a reinstall's job starts with the old server's labels
+                    labels = {k: v for k, v in p.labels.items() if k != "stub_tls"}
+                    if status["facts"].get("stub_tls"):
+                        labels["stub_tls"] = status["facts"]["stub_tls"]
+                    _set(p, labels=labels)
                     finished = True
                 # the chosen keys in, the admin's out: from here on SSH does not let the admin in
                 await conn.run(f"rm -f {INSTALL_FILE}\n{keys_script}true\n", check=True, timeout=60)
@@ -761,10 +811,13 @@ async def _remote_install(conn) -> dict:
     result = await conn.run(
         f"PID=$(cat {INSTALL_PID} 2>/dev/null); [ -n \"$PID\" ] && kill -0 \"$PID\" 2>/dev/null && echo running; "
         f"grep -a '^vpn-admin-' {NODE_LOG} 2>/dev/null; true", check=False, timeout=30)
-    status = {"running": False, "stages": [], "exit": None}
+    status: dict[str, Any] = {"running": False, "stages": [], "exit": None, "facts": {}}
     for line in str(result.stdout).splitlines():
         if line == "running":
             status["running"] = True
+        elif line.startswith("vpn-admin-fact: "):
+            name, _, value = line.removeprefix("vpn-admin-fact: ").strip().partition("=")
+            status["facts"][name] = value
         elif line.startswith("vpn-admin-stage: "):
             status["stages"].append(line.removeprefix("vpn-admin-stage: ").strip())
         elif line.startswith("vpn-admin-exit: "):
@@ -954,7 +1007,10 @@ async def _step_retire(p: db.Provision) -> None:
 
 def _busy_ports(p: db.Provision) -> set[tuple[int, str]]:
     """Ports of the node no connection may take: the panel, the subscription and the decoy page."""
-    return {(p.port, "tcp"), (p.sub_port, "tcp"), (80, "tcp")}
+    busy = {(p.port, "tcp"), (p.sub_port, "tcp"), (80, "tcp")}
+    if p.labels.get("stub_tls"):  # the decoy page's HTTPS takes the port on the loopback
+        busy.add((int(p.labels["stub_tls"].rpartition(":")[2]), "tcp"))
+    return busy
 
 
 def _target(p: db.Provision) -> connections.Target:
@@ -968,7 +1024,8 @@ def _target(p: db.Provision) -> connections.Target:
         cert = key = pin = ""
     return connections.Target(server=p.name, tls_name=p.domain if p.cert_mode == "domain" else "",
                               cert_file=cert, key_file=key, pin_hex=pin, stub_html=_stub_html(p) if p.site_template else "",
-                              region=p.labels.get("region") or p.region, ip=p.ip)
+                              region=p.labels.get("region") or p.region, ip=p.ip,
+                              stub_tls=p.labels.get("stub_tls", "") if p.cert_mode == "domain" else "")
 
 
 async def _cdn_names(p: db.Provision) -> None:
@@ -1133,8 +1190,12 @@ async def _follow_new_server(p: db.Provision) -> None:
         _, xui = await nodes.main_panel(p.panel_id)
         target = _target(p)
         changed = 0
+        stub_lost = 0
         for inbound in await xui.inbounds():
-            if inbound.get("nodeId") == p.node_id and connections.follow_server(inbound, target, old_ip):
+            if inbound.get("nodeId") != p.node_id:
+                continue
+            stub_lost += not target.stub_tls and connections.wears_old_stub(inbound)
+            if connections.follow_server(inbound, target, old_ip):
                 await xui.update_inbound(inbound)
                 changed += 1
     except (nodes.NodeError, XUIError) as exc:
@@ -1142,6 +1203,9 @@ async def _follow_new_server(p: db.Provision) -> None:
     if changed:
         overview_cache.invalidate()
         _log(p, f"Подключения переведены на новую установку (адрес, сертификат): {changed} шт.")
+    if stub_lost:
+        _log(p, f"REALITY под сайтом-заглушкой: {stub_lost} шт. — {connections.STUB_MISSING.replace('запасной сайт', 'www.microsoft.com')}. "
+                "Ссылки клиентов обновятся в подписке")
     if p.in_place or not old_ip or old_ip == p.ip:
         return
     for item in p.connections:
