@@ -1026,6 +1026,7 @@ class UpCloud:
     server always gets login keys: the admin's one (removed by the install) plus the account's own key when set.
     Prices come in cents per hour; a month is capped at 28 days (672 hours)."""
     title = "UpCloud"
+    rebuild = True  # in place: the server is stopped and its boot disk cloned anew from the template, the IP stays
     os_names = {"ubuntu-24.04": "Ubuntu Server 24.04", "ubuntu-22.04": "Ubuntu Server 22.04",
                 "debian-13": "Debian GNU/Linux 13", "debian-12": "Debian GNU/Linux 12"}  # template titles start with these
     hours_cap = 672
@@ -1190,22 +1191,53 @@ class UpCloud:
         s = (await self._request("GET", f"/server/{server_id}"))["server"]
         return self._view(s, ((s.get("ip_addresses") or {}).get("ip_address")) or [])
 
+    async def _stopped(self, server_id: str, polls: int = 60, every: float = 3) -> dict:
+        """Stop the server if it runs and wait for "stopped" (also out of a maintenance); returns the server."""
+        server = (await self._request("GET", f"/server/{server_id}"))["server"]
+        if server.get("state") == "started":
+            await self._request("POST", f"/server/{server_id}/stop",
+                                json={"stop_server": {"stop_type": "hard", "timeout": "60"}})
+        for _ in range(polls):
+            if server.get("state") == "stopped":
+                return server
+            await asyncio.sleep(every)
+            server = (await self._request("GET", f"/server/{server_id}"))["server"]
+        raise HosterError(f"UpCloud: сервер не остановился за {round(polls * every / 60)} мин (состояние "
+                          f"{server.get('state')})")
+
+    async def rebuild_server(self, server_id: str, *, plan: str, name: str, project: str | None = None,
+                             admin_key: str | None = None, os: str = DEFAULT_OS) -> None:
+        """UpCloud's rebuild: on a stopped server the boot disk is replaced by a fresh clone of the template and the
+        old one deleted; the IP addresses and the plan stay. Returns once the server runs the new system."""
+        templates = (await self._templates()).get(os) or []
+        if not templates:
+            raise HosterError(f"UpCloud: нет шаблона {_os_name(self.os_names, os)} с cloud-init")
+        server = (await self._request("GET", f"/server/{server_id}"))["server"]
+        disks = [d for d in ((server.get("storage_devices") or {}).get("storage_device") or []) if d.get("type") == "disk"]
+        boot = next((d for d in disks if str(d.get("boot_disk")) == "1"), disks[0] if disks else None)
+        if not boot:
+            raise HosterError("UpCloud: у сервера нет диска, переустанавливать нечего")
+        size = int(boot.get("storage_size") or 0)
+        template = self._fitting(templates, size)
+        if not template:
+            raise HosterError(f"UpCloud: образ {OS_LABELS[os]} не помещается на диск сервера ({size} ГБ)", "SIZE_INVALID")
+        await self._stopped(server_id)
+        keys = [k for k in (admin_key, self.user_key) if k]
+        await self._request("POST", f"/server/{server_id}/rebuild", json={"server_rebuild": {
+            "storage_title": f"{name}-disk", "clone_source": template["uuid"], "detach_disk": boot["storage"],
+            "delete_detached_disk": "yes", "login_user": {"username": "root", "ssh_keys": {"ssh_key": keys}}}})
+        await asyncio.sleep(5)  # the server goes into maintenance for the clone, then back to stopped
+        await self._stopped(server_id, polls=120, every=5)
+        await self._request("POST", f"/server/{server_id}/start")
+
     async def delete_server(self, server_id: str, project: str | None = None) -> None:
         """A server must be stopped before it can be deleted; its disks go with it (storages=1)."""
         try:
-            state = (await self._request("GET", f"/server/{server_id}"))["server"].get("state")
+            await self._stopped(server_id)
         except HosterError as exc:
             if exc.code == "NOT_FOUND":
                 return
             raise
-        if state != "stopped":
-            if state == "started":
-                await self._request("POST", f"/server/{server_id}/stop",
-                                    json={"stop_server": {"stop_type": "hard", "timeout": "60"}})
-            for _ in range(60):
-                await asyncio.sleep(3)
-                if (await self._request("GET", f"/server/{server_id}"))["server"].get("state") == "stopped":
-                    break
         await self._request("DELETE", f"/server/{server_id}", params={"storages": 1, "backups": "delete"})
 
 

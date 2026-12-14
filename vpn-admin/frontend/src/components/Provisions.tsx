@@ -263,7 +263,8 @@ export function Provisions({
                     {busy === p.id ? "Раскатываю…" : "Раскатать подключения"}
                   </button>
                 )}
-                {canReinstall && (
+                {/* only where the hosting reinstalls the OS on the same server; a new one is «Заменить» */}
+                {canReinstall && providers[account?.provider ?? ""]?.rebuild && (
                   <button className="btn btn-small" disabled={busy === p.id} onClick={() => setReinstalling(p)}>
                     Переустановить с нуля
                   </button>
@@ -335,7 +336,6 @@ export function Provisions({
           job={reinstalling}
           provider={reinstallAccount.provider}
           providerTitle={providers[reinstallAccount.provider]?.title ?? reinstallAccount.provider}
-          rebuild={!!providers[reinstallAccount.provider]?.rebuild}
           onClose={() => setReinstalling(null)}
           onStarted={() => {
             setReinstalling(null);

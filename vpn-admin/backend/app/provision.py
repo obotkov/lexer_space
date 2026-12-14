@@ -1403,7 +1403,7 @@ def _new_job(service_key: str = "", **fields) -> db.Provision:
 
 async def reinstall(provision_id: int, body: ReinstallIn) -> dict:
     """Start from zero with a freshly installed 3x-ui, the node of the main panel switching over to it.
-    In place where the hosting can reinstall the OS (the IP stays), otherwise a new server with the same
+    In place (the hosting reinstalls the OS, the IP stays) or, as «Заменить», a new server with the same
     hosting and region (the plan may change) and the old server deleted (the IP changes)."""
     old = db.get_provision(provision_id)
     if not old:
@@ -1421,14 +1421,17 @@ async def reinstall(provision_id: int, body: ReinstallIn) -> dict:
     hoster = db.get_hoster(old.hoster_id)
     if not hoster:
         raise ProvisionError("Аккаунт хостинга удалён из админки")
+    client_class = hosters.CLIENTS[hoster.provider]
+    if body.in_place and not getattr(client_class, "rebuild", False):
+        raise ProvisionError(f"{client_class.title} не умеет переустанавливать систему на том же сервере: "
+                             "нажмите «Заменить», чтобы заказать новый сервер вместо этого")
     try:
         await nodes.main_panel(old.panel_id)
     except nodes.NodeError as exc:
         raise ProvisionError(f"Основная панель: {exc}") from exc
-    client_class = hosters.CLIENTS[hoster.provider]
     if body.site_template is not None:
         old.site_template = body.site_template  # what the reinstall installs; the old job goes away with it
-    if body.in_place and getattr(client_class, "rebuild", False):
+    if body.in_place:
         p = _in_place_job(old, ssh_install=getattr(client_class, "setup", "") == "ssh")
         _log(p, f"Переустановка системы на том же сервере {old.ip}: узел основной панели переключится на новую "
                 "установку 3x-ui, IP не изменится")
