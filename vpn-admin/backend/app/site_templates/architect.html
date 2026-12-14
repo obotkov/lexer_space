@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lineform Architects</title>
+<meta name="description" content="Lineform is an architecture practice designing homes, workplaces and small public buildings.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; color: #111; background: #fff; }
+  a { color: inherit; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 32px; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; padding: 28px 32px; }
+  .brand { font-weight: 700; letter-spacing: -0.02em; font-size: 20px; }
+  .brand span { font-weight: 300; }
+  nav { display: flex; gap: 32px; font-size: 14px; }
+  nav a { text-decoration: none; color: #555; }
+  .hero { padding: 48px 0 64px; }
+  h1 { font-size: clamp(40px, 7vw, 96px); font-weight: 300; line-height: 1; letter-spacing: -0.04em; max-width: 12ch; }
+  .lead { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; margin-top: 40px; color: #555; line-height: 1.7; font-size: 16px; }
+  .plan { margin: 0 0 80px; border: 1px solid #111; aspect-ratio: 21/8; background-color: #fafafa;
+    background-image: linear-gradient(#e5e5e5 1px, transparent 1px), linear-gradient(90deg, #e5e5e5 1px, transparent 1px); background-size: 32px 32px; position: relative; }
+  .plan svg { position: absolute; inset: 8%; width: 84%; height: 84%; }
+  .projects { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 48px 32px; padding-bottom: 96px; }
+  .proj .img { aspect-ratio: 4/3; margin-bottom: 16px; }
+  .proj .meta { display: flex; justify-content: space-between; font-size: 13px; color: #777; text-transform: uppercase; letter-spacing: .08em; }
+  .proj h3 { font-weight: 400; font-size: 22px; margin-top: 6px; }
+  .about { border-top: 1px solid #111; padding: 64px 0 96px; display: grid; grid-template-columns: 1fr 2fr; gap: 48px; }
+  .about h2 { font-weight: 400; font-size: 28px; }
+  .about p { line-height: 1.8; color: #444; margin-bottom: 18px; }
+  .numbers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 32px; }
+  .numbers b { font-size: 40px; font-weight: 300; display: block; }
+  .numbers span { font-size: 13px; color: #777; }
+  footer { background: #111; color: #aaa; padding: 48px 0; font-size: 14px; }
+  footer .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; }
+  footer b { color: #fff; font-weight: 400; display: block; margin-bottom: 8px; }
+  @media (max-width: 800px) { nav { display: none; } .lead, .about { grid-template-columns: 1fr; } .plan { aspect-ratio: 4/3; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Lineform <span>Architects</span></div>
+  <nav><a href="#projects">Projects</a><a href="#studio">Studio</a><a href="#contact">Contact</a></nav>
+</div></header>
+<div class="wrap">
+  <section class="hero">
+    <h1>Buildings that age well.</h1>
+    <div class="lead">
+      <p>Lineform is a twelve-person architecture practice designing homes, workplaces and small public buildings. We work with timber, brick and daylight, and we stay on site until the last door handle is fitted.</p>
+      <p>Our projects have been recognised for low-energy design and careful reuse of existing buildings. Most of our clients come back for a second project.</p>
+    </div>
+  </section>
+  <div class="plan" aria-hidden="true">
+    <svg viewBox="0 0 840 320" fill="none" stroke="#111" stroke-width="2">
+      <rect x="10" y="10" width="820" height="300"/><line x1="300" y1="10" x2="300" y2="200"/><line x1="10" y1="200" x2="520" y2="200"/>
+      <line x1="520" y1="10" x2="520" y2="310"/><line x1="680" y1="200" x2="830" y2="200"/><path d="M300 200 a60 60 0 0 1 60 -60" stroke-dasharray="4 4"/>
+      <rect x="560" y="40" width="230" height="120" stroke-dasharray="6 6"/><circle cx="160" cy="105" r="36"/>
+    </svg>
+  </div>
+  <section class="projects" id="projects">
+    <div class="proj"><div class="img" style="background:linear-gradient(180deg,#d7d2c8 0 55%,#8a7f6e 55% 100%)"></div><div class="meta"><span>Residential</span><span>2024</span></div><h3>Larch House, coastal retreat</h3></div>
+    <div class="proj"><div class="img" style="background:linear-gradient(90deg,#b5452f 0 30%,#e6ddd0 30% 100%)"></div><div class="meta"><span>Workplace</span><span>2023</span></div><h3>The Brickworks studios</h3></div>
+    <div class="proj"><div class="img" style="background:linear-gradient(160deg,#c9d6d3,#5f7470)"></div><div class="meta"><span>Public</span><span>2022</span></div><h3>Riverside library extension</h3></div>
+    <div class="proj"><div class="img" style="background:linear-gradient(0deg,#3d3a35 0 35%,#efe9df 35% 100%)"></div><div class="meta"><span>Retrofit</span><span>2021</span></div><h3>Mill Street warehouse flats</h3></div>
+  </section>
+  <section class="about" id="studio">
+    <h2>Studio</h2>
+    <div>
+      <p>We start every project with a conversation about how you want to live or work, not with a drawing. Then we model, test daylight and energy use, and only then commit to a form.</p>
+      <p>The studio is run by its two founding directors and is part employee-owned.</p>
+      <div class="numbers"><div><b>12</b><span>architects and designers</span></div><div><b>64</b><span>completed projects</span></div><div><b>9</b><span>design awards</span></div></div>
+    </div>
+  </section>
+</div>
+<footer id="contact"><div class="wrap">
+  <div><b>Lineform Architects</b>&copy; {{year}}</div>
+  <div><b>New projects</b><a href="mailto:studio@{{domain}}">studio@{{domain}}</a></div>
+  <div><b>Careers</b><a href="mailto:jobs@{{domain}}">jobs@{{domain}}</a></div>
+</div></footer>
+</body>
+</html>

@@ -3,41 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{{domain}} — Coming soon</title>
+<title>Lumen — Coming soon</title>
+<meta name="description" content="Lumen is a calm, private place for your notes, plans and ideas. Launching soon.">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body {
-    min-height: 100vh; display: grid; place-items: center; padding: 24px;
+    min-height: 100vh; display: flex; flex-direction: column; padding: 28px 24px;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    color: #f5f3ff; background: radial-gradient(1200px 600px at 10% 10%, #5b21b6 0%, transparent 60%),
-      radial-gradient(900px 500px at 90% 90%, #0e7490 0%, transparent 60%), #0b0a16;
+    color: #f5f3ff; background: radial-gradient(1100px 620px at 8% 0%, #5b21b6 0%, transparent 60%),
+      radial-gradient(900px 520px at 100% 100%, #0e7490 0%, transparent 62%), #0b0a16;
   }
-  main { max-width: 560px; text-align: center; }
-  .logo { width: 56px; height: 56px; margin: 0 auto 28px; border-radius: 16px;
-    background: linear-gradient(135deg, #a78bfa, #22d3ee); box-shadow: 0 10px 40px rgba(167, 139, 250, .45); }
-  h1 { font-size: clamp(34px, 6vw, 52px); line-height: 1.1; letter-spacing: -0.02em; }
-  p { margin-top: 18px; color: #c4b5fd; font-size: 18px; line-height: 1.6; }
-  form { margin-top: 32px; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+  header { display: flex; align-items: center; justify-content: space-between; max-width: 1080px; width: 100%; margin: 0 auto; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; letter-spacing: -0.01em; }
+  .logo { width: 30px; height: 30px; border-radius: 9px; background: linear-gradient(135deg, #a78bfa, #22d3ee); box-shadow: 0 6px 24px rgba(167,139,250,.45); }
+  header a { color: #c4b5fd; text-decoration: none; font-size: 14px; }
+  main { flex: 1; display: grid; place-items: center; padding: 64px 0; }
+  .hero { max-width: 620px; text-align: center; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 13px;
+    background: rgba(255,255,255,.07); border: 1px solid rgba(255,255,255,.14); color: #ddd6fe; }
+  .pill i { width: 7px; height: 7px; border-radius: 50%; background: #34d399; box-shadow: 0 0 0 4px rgba(52,211,153,.18); }
+  h1 { margin-top: 22px; font-size: clamp(36px, 6.4vw, 60px); line-height: 1.06; letter-spacing: -0.03em; }
+  h1 span { background: linear-gradient(90deg, #c4b5fd, #67e8f9); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .lead { margin-top: 18px; color: #c4b5fd; font-size: 18px; line-height: 1.6; }
+  form { margin: 32px auto 0; display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; max-width: 480px; }
   input { flex: 1 1 240px; padding: 14px 16px; border-radius: 12px; border: 1px solid rgba(255,255,255,.18);
     background: rgba(255,255,255,.06); color: #fff; font-size: 16px; }
   input::placeholder { color: #a5a3c0; }
-  button { padding: 14px 22px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer;
-    background: #f5f3ff; color: #2e1065; }
-  .thanks { display: none; margin-top: 20px; color: #67e8f9; }
-  footer { margin-top: 56px; font-size: 13px; color: #8b88a8; }
+  button { padding: 14px 22px; border: 0; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; background: #f5f3ff; color: #2e1065; }
+  .note { margin-top: 12px; font-size: 13px; color: #8b88a8; }
+  .thanks { display: none; margin-top: 18px; color: #67e8f9; }
+  .count { display: flex; justify-content: center; gap: 14px; margin-top: 40px; }
+  .count div { min-width: 82px; padding: 14px 10px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.1); }
+  .count b { display: block; font-size: 28px; font-variant-numeric: tabular-nums; }
+  .count span { font-size: 12px; color: #a5a3c0; text-transform: uppercase; letter-spacing: .08em; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; max-width: 1080px; width: 100%; margin: 0 auto 40px; }
+  .feature { padding: 20px; border-radius: 16px; background: rgba(255,255,255,.04); border: 1px solid rgba(255,255,255,.08); }
+  .feature h3 { font-size: 15px; margin-bottom: 6px; }
+  .feature p { font-size: 14px; line-height: 1.55; color: #a5a3c0; }
+  footer { max-width: 1080px; width: 100%; margin: 0 auto; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; font-size: 13px; color: #8b88a8; }
+  footer a { color: #8b88a8; }
 </style>
 </head>
 <body>
+<header>
+  <div class="brand"><span class="logo"></span> Lumen</div>
+  <a href="mailto:hello@{{domain}}">hello@{{domain}}</a>
+</header>
 <main>
-  <div class="logo"></div>
-  <h1>Something new is on the way</h1>
-  <p>We are putting the finishing touches on {{domain}}. Leave your email and we will let you know the moment we launch.</p>
-  <form onsubmit="this.style.display='none';document.querySelector('.thanks').style.display='block';return false;">
-    <input type="email" required placeholder="you@example.com" aria-label="Email">
-    <button type="submit">Notify me</button>
-  </form>
-  <div class="thanks">Thank you! We will be in touch.</div>
-  <footer>&copy; {{year}} {{domain}}</footer>
+  <div class="hero">
+    <span class="pill"><i></i> Private beta is full — public launch this season</span>
+    <h1>A calm home for <span>everything you plan</span></h1>
+    <p class="lead">Notes, tasks and ideas in one quiet space. Works offline, syncs end-to-end encrypted, never shows you an ad.</p>
+    <form id="f">
+      <input type="email" required placeholder="you@example.com" aria-label="Email">
+      <button type="submit">Get early access</button>
+    </form>
+    <p class="note">One email when we launch. No spam, unsubscribe any time.</p>
+    <p class="thanks" id="t">Thank you! You are on the list.</p>
+    <div class="count" aria-hidden="true">
+      <div><b id="d">41</b><span>days</span></div>
+      <div><b id="h">16</b><span>hours</span></div>
+      <div><b id="m">27</b><span>min</span></div>
+    </div>
+  </div>
 </main>
+<section class="features">
+  <div class="feature"><h3>Offline first</h3><p>Everything lives on your device and opens instantly, even on a plane.</p></div>
+  <div class="feature"><h3>Encrypted sync</h3><p>Your phone, tablet and laptop stay in step. Only you hold the keys.</p></div>
+  <div class="feature"><h3>Made for focus</h3><p>No feeds, no badges, no noise. Just the page you are working on.</p></div>
+</section>
+<footer>
+  <span>&copy; {{year}} Lumen Labs</span>
+  <span><a href="mailto:press@{{domain}}">Press</a> &middot; <a href="mailto:jobs@{{domain}}">Careers</a></span>
+</footer>
+<script>
+  document.getElementById("f").addEventListener("submit", function (e) {
+    e.preventDefault(); this.style.display = "none"; document.getElementById("t").style.display = "block";
+  });
+  (function () {
+    var now = new Date(), end = new Date(now.getFullYear(), now.getMonth() + 2, 1);
+    function tick() {
+      var s = Math.max(0, (end - new Date()) / 1000);
+      document.getElementById("d").textContent = Math.floor(s / 86400);
+      document.getElementById("h").textContent = Math.floor(s % 86400 / 3600);
+      document.getElementById("m").textContent = Math.floor(s % 3600 / 60);
+    }
+    tick(); setInterval(tick, 30000);
+  })();
+</script>
 </body>
 </html>

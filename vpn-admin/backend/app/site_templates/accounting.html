@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ledgerwise — Accounting for small businesses</title>
+<meta name="description" content="Bookkeeping, payroll and tax returns for freelancers and small businesses, at a fixed monthly fee.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #12263a; background: #fff; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; padding: 20px 24px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; color: #0b3d2e; }
+  .brand svg { flex: none; }
+  nav { display: flex; gap: 26px; font-size: 15px; color: #4a5d70; }
+  nav a { text-decoration: none; }
+  .btn { display: inline-block; padding: 12px 20px; border-radius: 8px; background: #0b6e4f; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .hero { background: #f2f8f5; }
+  .hero .wrap { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: center; padding: 72px 24px; }
+  h1 { font-size: clamp(34px, 5vw, 52px); line-height: 1.1; letter-spacing: -0.025em; }
+  .hero p { margin: 18px 0 28px; font-size: 18px; line-height: 1.65; color: #4a5d70; }
+  .sheet { background: #fff; border-radius: 16px; padding: 24px; box-shadow: 0 20px 50px rgba(11,61,46,.12); font-size: 14px; }
+  .sheet h4 { font-size: 13px; color: #6b7d8f; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 14px; }
+  .line { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eef2f5; font-variant-numeric: tabular-nums; }
+  .line.total { border: 0; font-weight: 700; font-size: 16px; color: #0b6e4f; }
+  .bars { display: flex; align-items: flex-end; gap: 8px; height: 80px; margin-top: 16px; }
+  .bars i { flex: 1; border-radius: 4px 4px 0 0; background: #b7e1cd; display: block; }
+  .bars i:last-child { background: #0b6e4f; }
+  section.s { padding: 80px 0; }
+  h2 { font-size: 32px; letter-spacing: -0.02em; margin-bottom: 30px; }
+  .svc { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  .svc div { border: 1px solid #e2e9ee; border-radius: 14px; padding: 24px; }
+  .svc h3 { font-size: 18px; margin-bottom: 8px; }
+  .svc p { color: #4a5d70; line-height: 1.6; }
+  .plans { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; }
+  .plan { border-radius: 16px; padding: 28px; background: #f7f9fa; }
+  .plan.pop { background: #0b3d2e; color: #e6f4ee; }
+  .plan b { font-size: 38px; display: block; margin: 8px 0; letter-spacing: -0.02em; }
+  .plan p { line-height: 1.7; opacity: .85; }
+  .faq details { border-bottom: 1px solid #e2e9ee; padding: 18px 0; }
+  .faq summary { cursor: pointer; font-weight: 600; font-size: 17px; }
+  .faq p { margin-top: 10px; color: #4a5d70; line-height: 1.7; }
+  footer { background: #0b3d2e; color: #a8c8b9; padding: 40px 0; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  footer a { color: #fff; }
+  @media (max-width: 820px) { nav { display: none; } .hero .wrap { grid-template-columns: 1fr; padding: 48px 24px; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><svg width="28" height="28" viewBox="0 0 28 28"><rect width="28" height="28" rx="7" fill="#0b6e4f"/><path d="M8 19h12M8 14h8M8 9h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg> Ledgerwise</div>
+  <nav><a href="#services">Services</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav>
+  <a class="btn" href="mailto:hello@{{domain}}">Free consultation</a>
+</div></header>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Your books, payroll and taxes, handled.</h1>
+    <p>Ledgerwise looks after accounting for freelancers and small businesses at a fixed monthly fee. A named accountant, answers within a day, and no surprises at year end.</p>
+    <a class="btn" href="mailto:hello@{{domain}}">Book a 30-minute call</a>
+  </div>
+  <div class="sheet" aria-hidden="true">
+    <h4>Quarter summary</h4>
+    <div class="line"><span>Revenue</span><span>84,200</span></div>
+    <div class="line"><span>Expenses</span><span>−51,730</span></div>
+    <div class="line"><span>Tax reserved</span><span>−6,480</span></div>
+    <div class="line total"><span>Profit</span><span>25,990</span></div>
+    <div class="bars"><i style="height:40%"></i><i style="height:55%"></i><i style="height:48%"></i><i style="height:70%"></i><i style="height:62%"></i><i style="height:88%"></i></div>
+  </div>
+</div></section>
+<section class="s" id="services"><div class="wrap">
+  <h2>What we take off your plate</h2>
+  <div class="svc">
+    <div><h3>Bookkeeping</h3><p>Bank feeds reconciled every week, receipts matched, reports ready on the 5th.</p></div>
+    <div><h3>Payroll</h3><p>Payslips, pensions and filings for teams of one to fifty.</p></div>
+    <div><h3>Tax returns</h3><p>Annual accounts, VAT and personal returns, filed early and explained clearly.</p></div>
+    <div><h3>Advice</h3><p>Quarterly check-ins on cash flow, pricing and when to hire.</p></div>
+  </div>
+</div></section>
+<section class="s" id="pricing" style="padding-top:0"><div class="wrap">
+  <h2>Fixed monthly fees</h2>
+  <div class="plans">
+    <div class="plan"><span>Freelancer</span><b>79</b><p>Bookkeeping and personal tax return for sole traders.</p></div>
+    <div class="plan pop"><span>Small business</span><b>249</b><p>Everything for a limited company with up to 10 staff.</p></div>
+    <div class="plan"><span>Growing</span><b>from 490</b><p>Management accounts, forecasts and a monthly review.</p></div>
+  </div>
+</div></section>
+<section class="s faq" id="faq" style="padding-top:0"><div class="wrap">
+  <h2>Questions</h2>
+  <details open><summary>Can I switch from my current accountant?</summary><p>Yes. We contact them, collect your records and take over from the next month at no extra cost.</p></details>
+  <details><summary>Which software do you use?</summary><p>We work with the most common cloud accounting tools and set one up for you if you do not have it yet.</p></details>
+  <details><summary>How quickly do you reply?</summary><p>Within one working day, usually the same day. Your accountant's direct email is on every report.</p></details>
+</div></section>
+<footer><div class="wrap"><span>&copy; {{year}} Ledgerwise Accounting Ltd.</span><span><a href="mailto:hello@{{domain}}">hello@{{domain}}</a> &middot; Mon–Fri 9:00–18:00</span></div></footer>
+</body>
+</html>

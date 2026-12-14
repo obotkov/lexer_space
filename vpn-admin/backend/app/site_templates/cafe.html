@@ -4,27 +4,42 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Copper Kettle — Coffee &amp; Bakery</title>
+<meta name="description" content="Slow coffee, fresh bread and a quiet corner to read. Open daily from 7:30.">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #3b2a1f; background: #fffaf3; }
-  .hero { min-height: 70vh; display: grid; place-items: center; text-align: center; padding: 48px 24px;
-    background: linear-gradient(rgba(59,42,31,.55), rgba(59,42,31,.55)), radial-gradient(circle at 30% 30%, #c08552, #5c3d2e); color: #fff7ed; }
-  .hero h1 { font-family: Georgia, serif; font-size: clamp(42px, 8vw, 80px); font-weight: 400; }
-  .hero p { margin-top: 12px; font-size: 20px; opacity: .9; }
+  a { color: inherit; }
+  .top { position: absolute; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; color: #fff7ed; }
+  .top b { font-family: Georgia, serif; font-weight: 400; font-size: 20px; }
+  .top nav { display: flex; gap: 22px; font-size: 14px; }
+  .top nav a { text-decoration: none; opacity: .9; }
+  .hero { min-height: 78vh; display: grid; place-items: center; text-align: center; padding: 96px 24px 64px;
+    background: linear-gradient(rgba(59,42,31,.5), rgba(59,42,31,.62)), radial-gradient(circle at 28% 30%, #c08552, #5c3d2e 70%); color: #fff7ed; }
+  .hero h1 { font-family: Georgia, serif; font-size: clamp(44px, 8vw, 84px); font-weight: 400; }
+  .hero p { margin-top: 12px; font-size: 20px; opacity: .92; }
   .badge { display: inline-block; margin-top: 28px; padding: 10px 20px; border: 1px solid rgba(255,247,237,.6); border-radius: 999px; }
-  .wrap { max-width: 960px; margin: 0 auto; padding: 64px 24px; }
-  h2 { font-family: Georgia, serif; font-weight: 400; font-size: 34px; margin-bottom: 28px; text-align: center; }
-  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px 40px; }
-  .item { display: flex; justify-content: space-between; border-bottom: 1px dashed #e0c9a6; padding: 10px 0; }
-  .item b { font-weight: 500; }
-  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; margin-top: 56px; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 72px 24px; }
+  h2 { font-family: Georgia, serif; font-weight: 400; font-size: 34px; margin-bottom: 10px; text-align: center; }
+  .sub { text-align: center; color: #8c6d58; margin-bottom: 36px; }
+  .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+  .menu h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .12em; color: #a0623a; margin-bottom: 8px; }
+  .item { display: flex; justify-content: space-between; gap: 16px; border-bottom: 1px dashed #e0c9a6; padding: 11px 0; }
+  .item small { display: block; color: #8c6d58; font-size: 13px; margin-top: 2px; }
+  .story { background: #f6eadb; }
+  .story .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; }
+  .story p { line-height: 1.8; color: #5c4535; }
+  .story .art { aspect-ratio: 4/3; border-radius: 18px; background: radial-gradient(circle at 35% 40%, #e7b98a, #9c6644 55%, #4a3226); box-shadow: 0 20px 40px rgba(92,61,46,.18); }
+  .story h2 { text-align: left; }
+  .info { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 24px; }
   .info div { background: #fff; border-radius: 14px; padding: 24px; box-shadow: 0 6px 20px rgba(92,61,46,.08); }
-  .info h3 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: #a0623a; margin-bottom: 10px; }
+  .info h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: #a0623a; margin-bottom: 10px; }
   .info p { line-height: 1.7; }
-  footer { text-align: center; padding: 32px 24px 48px; color: #8c6d58; font-size: 14px; }
+  footer { text-align: center; padding: 8px 24px 48px; color: #8c6d58; font-size: 14px; }
+  @media (max-width: 760px) { .top nav { display: none; } .story .wrap { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
+<div class="top"><b>Copper Kettle</b><nav><a href="#menu">Menu</a><a href="#story">Our story</a><a href="#visit">Visit</a></nav></div>
 <section class="hero">
   <div>
     <h1>Copper Kettle</h1>
@@ -32,20 +47,40 @@
     <span class="badge">Open daily from 7:30</span>
   </div>
 </section>
-<div class="wrap">
+<div class="wrap" id="menu">
   <h2>From the counter</h2>
+  <p class="sub">Baked here every morning, roasted by friends down the road.</p>
   <div class="menu">
-    <div class="item"><b>Flat white</b><span>3.80</span></div>
-    <div class="item"><b>Sourdough loaf</b><span>5.50</span></div>
-    <div class="item"><b>Filter of the week</b><span>3.40</span></div>
-    <div class="item"><b>Cardamom bun</b><span>3.20</span></div>
-    <div class="item"><b>Chai latte</b><span>4.10</span></div>
-    <div class="item"><b>Almond croissant</b><span>3.90</span></div>
+    <div>
+      <h3>Coffee &amp; tea</h3>
+      <div class="item"><span>Flat white<small>Double ristretto, whole or oat</small></span><span>3.80</span></div>
+      <div class="item"><span>Filter of the week<small>Ask what is in the grinder</small></span><span>3.40</span></div>
+      <div class="item"><span>Chai latte<small>House spice blend</small></span><span>4.10</span></div>
+      <div class="item"><span>Hot chocolate<small>70% dark, a pinch of salt</small></span><span>3.90</span></div>
+    </div>
+    <div>
+      <h3>Bakery</h3>
+      <div class="item"><span>Sourdough loaf<small>48-hour ferment</small></span><span>5.50</span></div>
+      <div class="item"><span>Cardamom bun<small>Our most asked-for</small></span><span>3.20</span></div>
+      <div class="item"><span>Almond croissant<small>Twice baked</small></span><span>3.90</span></div>
+      <div class="item"><span>Seasonal tart<small>Fruit from the market</small></span><span>4.60</span></div>
+    </div>
   </div>
+</div>
+<section class="story" id="story">
+  <div class="wrap">
+    <div>
+      <h2>A small bakery with a big oven</h2>
+      <p>We opened in an old print shop in 2016 with one oven, two tables and a stack of second-hand books. The books stayed, the tables multiplied, and the oven now runs from four in the morning. Bring your laptop, your friends or nothing at all.</p>
+    </div>
+    <div class="art" aria-hidden="true"></div>
+  </div>
+</section>
+<div class="wrap" id="visit">
   <div class="info">
     <div><h3>Hours</h3><p>Mon–Fri 7:30 – 19:00<br>Sat–Sun 9:00 – 18:00</p></div>
     <div><h3>Find us</h3><p>Corner of Mill Lane &amp; Station Road<br>Two minutes from the station</p></div>
-    <div><h3>Orders</h3><p>Cakes and catering:<br>orders@{{domain}}</p></div>
+    <div><h3>Orders</h3><p>Cakes and catering:<br><a href="mailto:orders@{{domain}}">orders@{{domain}}</a></p></div>
   </div>
 </div>
 <footer>&copy; {{year}} Copper Kettle Coffee &amp; Bakery</footer>

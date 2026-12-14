@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pulse Studio — Strength &amp; conditioning</title>
+<meta name="description" content="Small-group strength training, mobility and personal coaching. First class free.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #f4f4f5; background: #0a0a0a; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; padding: 22px 24px; }
+  .brand { font-weight: 900; font-size: 22px; letter-spacing: -0.02em; text-transform: uppercase; }
+  .brand i { font-style: normal; color: #d9f99d; }
+  nav { display: flex; gap: 26px; font-size: 14px; color: #a1a1aa; text-transform: uppercase; letter-spacing: .08em; }
+  nav a { text-decoration: none; }
+  .btn { display: inline-block; padding: 14px 22px; background: #d9f99d; color: #0a0a0a; font-weight: 800; text-decoration: none; text-transform: uppercase; letter-spacing: .06em; font-size: 14px; border-radius: 6px; }
+  .hero { padding: 72px 0 88px; position: relative; overflow: hidden; }
+  .hero::after { content: ""; position: absolute; right: -10%; top: -20%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(217,249,157,.22), transparent 65%); }
+  h1 { font-size: clamp(48px, 9vw, 112px); line-height: .92; font-weight: 900; letter-spacing: -0.04em; text-transform: uppercase; position: relative; z-index: 1; }
+  h1 span { color: transparent; -webkit-text-stroke: 2px #d9f99d; }
+  .hero p { max-width: 520px; margin: 26px 0 32px; font-size: 18px; line-height: 1.6; color: #a1a1aa; position: relative; z-index: 1; }
+  .strip { display: flex; gap: 40px; flex-wrap: wrap; border-top: 1px solid #27272a; border-bottom: 1px solid #27272a; padding: 22px 0; color: #d4d4d8; font-size: 15px; }
+  .strip b { color: #d9f99d; font-size: 26px; display: block; }
+  h2 { font-size: 34px; font-weight: 900; text-transform: uppercase; letter-spacing: -0.02em; margin-bottom: 28px; }
+  .classes { padding: 80px 0; }
+  .cls { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+  .cls div { background: #18181b; border-radius: 14px; padding: 26px; border: 1px solid #27272a; }
+  .cls h3 { font-size: 20px; margin-bottom: 8px; }
+  .cls p { color: #a1a1aa; line-height: 1.6; font-size: 15px; }
+  .cls small { display: inline-block; margin-top: 14px; padding: 4px 10px; border-radius: 99px; background: #27272a; color: #d9f99d; font-size: 12px; }
+  .schedule { padding: 0 0 80px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 14px 10px; border-bottom: 1px solid #27272a; }
+  th { color: #71717a; font-weight: 500; text-transform: uppercase; font-size: 12px; letter-spacing: .1em; }
+  .scroll { overflow-x: auto; }
+  .prices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; padding-bottom: 80px; }
+  .price { border: 1px solid #27272a; border-radius: 14px; padding: 28px; }
+  .price.hot { border-color: #d9f99d; }
+  .price b { font-size: 38px; display: block; margin: 10px 0; }
+  .price p { color: #a1a1aa; line-height: 1.7; font-size: 15px; }
+  footer { border-top: 1px solid #27272a; padding: 28px 0 40px; color: #71717a; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { nav { display: none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Pulse<i>.</i>Studio</div>
+  <nav><a href="#classes">Classes</a><a href="#timetable">Timetable</a><a href="#prices">Prices</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+  <h1>Get <span>strong.</span><br>Stay strong.</h1>
+  <p>Small-group strength training with real coaching: never more than eight people, every lift checked. Your first class is on us.</p>
+  <a class="btn" href="mailto:hello@{{domain}}">Claim a free class</a>
+</div></section>
+<div class="wrap"><div class="strip">
+  <div><b>8</b>people per class, max</div>
+  <div><b>32</b>classes every week</div>
+  <div><b>6:30</b>first class, weekdays</div>
+  <div><b>1,400 m²</b>of training floor</div>
+</div></div>
+<section class="classes" id="classes"><div class="wrap">
+  <h2>Classes</h2>
+  <div class="cls">
+    <div><h3>Strength foundations</h3><p>Squat, hinge, press and pull, taught step by step. Perfect if you are new to barbells.</p><small>Beginner</small></div>
+    <div><h3>Power hour</h3><p>Heavy compound lifts followed by a short, sharp conditioning finisher.</p><small>Intermediate</small></div>
+    <div><h3>Mobility flow</h3><p>Joints, hips and spine. The class everyone skips and then wishes they had not.</p><small>All levels</small></div>
+    <div><h3>1:1 coaching</h3><p>A programme written for you, reviewed every four weeks with progress tracking.</p><small>Personal</small></div>
+  </div>
+</div></section>
+<section class="schedule" id="timetable"><div class="wrap">
+  <h2>This week</h2>
+  <div class="scroll"><table>
+    <tr><th>Time</th><th>Mon</th><th>Tue</th><th>Wed</th><th>Thu</th><th>Fri</th><th>Sat</th></tr>
+    <tr><td>06:30</td><td>Power hour</td><td>Foundations</td><td>Power hour</td><td>Foundations</td><td>Power hour</td><td>—</td></tr>
+    <tr><td>12:15</td><td>Mobility</td><td>—</td><td>Mobility</td><td>—</td><td>Mobility</td><td>—</td></tr>
+    <tr><td>18:00</td><td>Foundations</td><td>Power hour</td><td>Foundations</td><td>Power hour</td><td>Open gym</td><td>—</td></tr>
+    <tr><td>10:00</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>Team session</td></tr>
+  </table></div>
+</div></section>
+<section class="wrap" id="prices">
+  <h2>Membership</h2>
+  <div class="prices">
+    <div class="price"><span>Drop-in</span><b>18</b><p>One class, any time.<br>No commitment.</p></div>
+    <div class="price hot"><span>Unlimited</span><b>129<small style="font-size:16px"> / month</small></b><p>Every class on the timetable,<br>open gym, monthly check-in.</p></div>
+    <div class="price"><span>Coaching</span><b>240<small style="font-size:16px"> / month</small></b><p>Weekly 1:1 session plus<br>a personal programme.</p></div>
+  </div>
+</section>
+<footer><div class="wrap"><span>&copy; {{year}} Pulse Studio &middot; Unit 4, Riverside Works</span><a href="mailto:hello@{{domain}}">hello@{{domain}}</a></div></footer>
+</body>
+</html>

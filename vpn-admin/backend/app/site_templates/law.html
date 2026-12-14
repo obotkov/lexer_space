@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Harlow &amp; Vane — Solicitors</title>
+<meta name="description" content="Harlow & Vane is an independent law firm advising families and small businesses.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1e293b; background: #fff; }
+  a { color: inherit; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 0 28px; }
+  .bar { background: #102a43; color: #bcccdc; font-size: 13px; }
+  .bar .wrap { display: flex; justify-content: space-between; gap: 16px; padding: 9px 28px; flex-wrap: wrap; }
+  header { border-bottom: 1px solid #e2e8f0; }
+  header .wrap { display: flex; justify-content: space-between; align-items: center; padding: 22px 28px; }
+  .brand { font-family: Georgia, serif; font-size: 24px; color: #102a43; }
+  .brand small { display: block; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 11px; letter-spacing: .22em; text-transform: uppercase; color: #829ab1; margin-top: 2px; }
+  nav { display: flex; gap: 28px; font-size: 15px; color: #486581; }
+  nav a { text-decoration: none; }
+  .hero { background: linear-gradient(120deg, #f0f4f8 0%, #fff 60%); }
+  .hero .wrap { padding: 88px 28px; display: grid; grid-template-columns: 1.4fr 1fr; gap: 56px; align-items: center; }
+  h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(36px, 5vw, 54px); line-height: 1.12; color: #102a43; }
+  .hero p { margin-top: 20px; font-size: 18px; line-height: 1.7; color: #486581; }
+  .btn { display: inline-block; margin-top: 30px; padding: 14px 24px; background: #9f7a3d; color: #fff; text-decoration: none; border-radius: 4px; font-weight: 500; }
+  .box { border: 1px solid #d9e2ec; background: #fff; padding: 30px; border-radius: 6px; }
+  .box h3 { font-family: Georgia, serif; font-weight: 400; font-size: 20px; color: #102a43; margin-bottom: 14px; }
+  .box li { list-style: none; padding: 9px 0; border-bottom: 1px solid #f0f4f8; color: #486581; font-size: 15px; }
+  .box li::before { content: "§ "; color: #9f7a3d; }
+  section.areas { padding: 80px 0; }
+  h2 { font-family: Georgia, serif; font-weight: 400; font-size: 34px; color: #102a43; margin-bottom: 36px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1px; background: #d9e2ec; border: 1px solid #d9e2ec; }
+  .grid div { background: #fff; padding: 28px; }
+  .grid h3 { font-size: 17px; color: #102a43; margin-bottom: 10px; }
+  .grid p { color: #627d98; line-height: 1.65; font-size: 15px; }
+  .team { background: #f0f4f8; padding: 80px 0; }
+  .people { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+  .person .ph { aspect-ratio: 1; border-radius: 6px; background: linear-gradient(160deg, #bcccdc, #627d98); margin-bottom: 14px; }
+  .person b { display: block; color: #102a43; }
+  .person span { color: #627d98; font-size: 14px; }
+  .contact { padding: 80px 0; }
+  .contact .wrap { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+  .contact h3 { font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #9f7a3d; margin-bottom: 10px; }
+  .contact p { color: #486581; line-height: 1.8; }
+  footer { background: #102a43; color: #829ab1; font-size: 13px; padding: 26px 0; }
+  footer .wrap { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  @media (max-width: 860px) { nav { display: none; } .hero .wrap { grid-template-columns: 1fr; padding: 56px 28px; } }
+</style>
+</head>
+<body>
+<div class="bar"><div class="wrap"><span>Free 20-minute first consultation</span><span>Mon–Fri 9:00–17:30 &middot; <a href="mailto:office@{{domain}}">office@{{domain}}</a></span></div></div>
+<header><div class="wrap">
+  <div class="brand">Harlow &amp; Vane<small>Solicitors &amp; Advisers</small></div>
+  <nav><a href="#areas">Practice areas</a><a href="#team">Our team</a><a href="#contact">Contact</a></nav>
+</div></header>
+<section class="hero"><div class="wrap">
+  <div>
+    <h1>Clear legal advice, in plain words, at a fixed fee.</h1>
+    <p>We are an independent firm advising families and small businesses for more than twenty years. You will always know who is handling your matter and what it will cost before we start.</p>
+    <a class="btn" href="mailto:office@{{domain}}">Arrange a consultation</a>
+  </div>
+  <div class="box">
+    <h3>How we can help</h3>
+    <ul>
+      <li>Buying or selling a home</li>
+      <li>Wills, probate and estates</li>
+      <li>Employment contracts</li>
+      <li>Company formation and shareholders</li>
+      <li>Leases and commercial property</li>
+    </ul>
+  </div>
+</div></section>
+<section class="areas" id="areas"><div class="wrap">
+  <h2>Practice areas</h2>
+  <div class="grid">
+    <div><h3>Property</h3><p>Residential and commercial conveyancing, leases, boundary questions and title checks.</p></div>
+    <div><h3>Private client</h3><p>Wills, lasting powers of attorney, trusts and the administration of estates.</p></div>
+    <div><h3>Business</h3><p>Terms of business, shareholder agreements, sale and purchase of small companies.</p></div>
+    <div><h3>Employment</h3><p>Contracts, handbooks and settlement agreements for employers and employees.</p></div>
+  </div>
+</div></section>
+<section class="team" id="team"><div class="wrap">
+  <h2>Our team</h2>
+  <div class="people">
+    <div class="person"><div class="ph"></div><b>Margaret Harlow</b><span>Founding partner, property</span></div>
+    <div class="person"><div class="ph"></div><b>Daniel Vane</b><span>Partner, business &amp; employment</span></div>
+    <div class="person"><div class="ph"></div><b>Priya Raman</b><span>Associate, private client</span></div>
+    <div class="person"><div class="ph"></div><b>Tom Ellery</b><span>Trainee solicitor</span></div>
+  </div>
+</div></section>
+<section class="contact" id="contact"><div class="wrap">
+  <div><h3>Office</h3><p>14 Chancery Row, 2nd floor<br>Ring the bell marked H&amp;V</p></div>
+  <div><h3>Write to us</h3><p><a href="mailto:office@{{domain}}">office@{{domain}}</a><br>We reply within one working day</p></div>
+  <div><h3>Hours</h3><p>Mon–Fri 9:00 – 17:30<br>Evening appointments on request</p></div>
+</div></section>
+<footer><div class="wrap"><span>&copy; {{year}} Harlow &amp; Vane LLP</span><span>Privacy &middot; Complaints procedure &middot; Fees</span></div></footer>
+</body>
+</html>

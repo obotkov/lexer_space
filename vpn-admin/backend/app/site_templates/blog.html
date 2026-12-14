@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Notes from the terminal — a developer's blog</title>
+<meta name="description" content="Short notes about Linux, networking, small tools and the occasional bicycle trip.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif; color: #24292f; background: #fff; font-size: 18px; }
+  a { color: #0969da; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 22px; }
+  header { padding: 48px 0 28px; border-bottom: 1px solid #d0d7de; }
+  header .who { display: flex; align-items: center; gap: 16px; }
+  .avatar { width: 56px; height: 56px; border-radius: 50%; background: conic-gradient(from 210deg, #0969da, #8250df, #bf3989, #0969da); flex: none; }
+  h1 { font-size: 26px; }
+  .bio { color: #57606a; font-size: 16px; margin-top: 4px; font-family: -apple-system, "Segoe UI", sans-serif; }
+  nav { margin-top: 20px; display: flex; gap: 18px; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 15px; }
+  nav a { text-decoration: none; }
+  article { padding: 36px 0; border-bottom: 1px solid #eaeef2; }
+  .date { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 13px; color: #57606a; }
+  article h2 { font-size: 24px; line-height: 1.3; margin: 6px 0 12px; }
+  article h2 a { color: #24292f; text-decoration: none; }
+  article p { line-height: 1.75; color: #3d444d; }
+  pre { margin: 16px 0; padding: 16px; border-radius: 8px; background: #f6f8fa; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.6; overflow-x: auto; }
+  .tags { margin-top: 14px; display: flex; gap: 8px; flex-wrap: wrap; }
+  .tags span { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 12px; padding: 3px 10px; border-radius: 99px; background: #ddf4ff; color: #0550ae; }
+  .older { padding: 36px 0; }
+  .older h3 { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: #57606a; margin-bottom: 14px; }
+  .older li { list-style: none; display: flex; gap: 16px; padding: 8px 0; font-size: 17px; }
+  .older li span { font-family: ui-monospace, Menlo, monospace; font-size: 13px; color: #57606a; min-width: 92px; padding-top: 3px; }
+  .older ul { padding: 0; }
+  footer { padding: 28px 0 56px; color: #57606a; font-size: 14px; font-family: -apple-system, "Segoe UI", sans-serif; border-top: 1px solid #d0d7de; }
+  @media (max-width: 560px) { .older li { flex-direction: column; gap: 2px; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="who"><div class="avatar" aria-hidden="true"></div><div><h1>Notes from the terminal</h1><div class="bio">Backend developer. Linux, networks, small tools, long bike rides.</div></div></div>
+    <nav><a href="#posts">Posts</a><a href="#archive">Archive</a><a href="mailto:me@{{domain}}">Contact</a></nav>
+  </header>
+  <main id="posts">
+    <article>
+      <div class="date">2 weeks ago</div>
+      <h2><a href="#posts">Why my home server now runs on a 6-watt mini PC</a></h2>
+      <p>For years a noisy tower lived under my desk. Then the electricity bill arrived. Here is how I moved twelve services onto a fanless box the size of a paperback, and what I would do differently.</p>
+      <pre>$ systemd-analyze blame | head -3
+ 1.204s docker.service
+  612ms systemd-networkd-wait-online.service
+  288ms nginx.service</pre>
+      <div class="tags"><span>homelab</span><span>linux</span><span>power</span></div>
+    </article>
+    <article>
+      <div class="date">last month</div>
+      <h2><a href="#posts">A tiny Makefile that replaced my deploy scripts</a></h2>
+      <p>Forty lines, no dependencies, and it works the same on my laptop and in CI. Sometimes the boring tool is the right one.</p>
+      <div class="tags"><span>tooling</span><span>make</span></div>
+    </article>
+    <article>
+      <div class="date">two months ago</div>
+      <h2><a href="#posts">700 km on a gravel bike and what it taught me about on-call</a></h2>
+      <p>Pacing, carrying spares, and knowing when to stop for coffee. Not a technical post, but probably the most useful one here.</p>
+      <div class="tags"><span>cycling</span><span>life</span></div>
+    </article>
+  </main>
+  <section class="older" id="archive">
+    <h3>Archive</h3>
+    <ul>
+      <li><span>spring</span><a href="#archive">Reading DNS packets by hand, for fun</a></li>
+      <li><span>winter</span><a href="#archive">SQLite is enough for most side projects</a></li>
+      <li><span>autumn</span><a href="#archive">Notes on rate limiting with nginx</a></li>
+      <li><span>summer</span><a href="#archive">Three years of plain-text notes</a></li>
+    </ul>
+  </section>
+  <footer>&copy; {{year}} &middot; Written by hand, no trackers. Feedback: <a href="mailto:me@{{domain}}">me@{{domain}}</a></footer>
+</div>
+</body>
+</html>

@@ -1,7 +1,7 @@
 """Decoy website on the domain: a static page served by nginx on the host.
 
 install.sh installs nginx and points it at data/site/ (see nginx.sh). The admin
-only writes data/site/index.html, which nginx serves immediately. Five built-in
+only writes data/site/index.html, which nginx serves immediately. Fifteen built-in
 templates live in site_templates/; a custom page can be pasted instead.
 Templates may use {{domain}} and {{year}} placeholders.
 """
@@ -24,11 +24,21 @@ CUSTOM_FILE = settings.data_dir / "site_custom.html"
 MAX_CUSTOM_SIZE = 1024 * 1024
 
 TEMPLATES = [
-    {"id": "coming-soon", "name": "Скоро открытие", "description": "Тёмная страница «скоро запуск» с формой подписки"},
-    {"id": "maintenance", "name": "Техработы", "description": "Сайт на плановом обслуживании"},
-    {"id": "studio", "name": "Студия дизайна", "description": "Портфолио фотостудии с работами"},
-    {"id": "cafe", "name": "Кофейня", "description": "Кофейня и пекарня: меню, часы работы"},
+    {"id": "coming-soon", "name": "Скоро открытие", "description": "Тёмная страница запуска приложения: подписка и обратный отсчёт"},
+    {"id": "maintenance", "name": "Техработы", "description": "Сайт на плановом обслуживании, ход работ по шагам"},
+    {"id": "studio", "name": "Студия фотографии", "description": "Портфолио фотостудии: работы, услуги, клиенты"},
+    {"id": "cafe", "name": "Кофейня", "description": "Кофейня и пекарня: меню, история, часы работы"},
     {"id": "cloud", "name": "IT-компания", "description": "Лендинг компании по облачной инфраструктуре"},
+    {"id": "law", "name": "Юридическая фирма", "description": "Адвокатское бюро: практики, команда, контакты"},
+    {"id": "dental", "name": "Стоматология", "description": "Семейная клиника: услуги с ценами, часы приёма"},
+    {"id": "fitness", "name": "Фитнес-студия", "description": "Тёмный сайт студии силовых тренировок с расписанием"},
+    {"id": "bookshop", "name": "Книжный магазин", "description": "Независимый книжный: подборка, вечера с авторами"},
+    {"id": "architect", "name": "Архитектурное бюро", "description": "Минималистичный сайт бюро: проекты и студия"},
+    {"id": "guesthouse", "name": "Гостевой дом", "description": "Горный гостевой дом: номера, отзывы, бронирование"},
+    {"id": "saas", "name": "SaaS-сервис", "description": "Лендинг приложения для чек-листов с тарифами"},
+    {"id": "blog", "name": "Блог разработчика", "description": "Простой личный блог: заметки и архив"},
+    {"id": "florist", "name": "Цветочная мастерская", "description": "Букеты недели, подписка на цветы, свадьбы"},
+    {"id": "accounting", "name": "Бухгалтерия", "description": "Бухгалтерские услуги для малого бизнеса, тарифы и FAQ"},
 ]
 TEMPLATE_IDS = {t["id"] for t in TEMPLATES}
 

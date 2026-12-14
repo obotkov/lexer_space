@@ -3,49 +3,78 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Northlight Studio — Design &amp; Photography</title>
+<title>Northlight — Photography &amp; Art Direction</title>
+<meta name="description" content="Northlight is a small studio for editorial photography, art direction and brand identity.">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { font-family: Georgia, "Times New Roman", serif; color: #1c1917; background: #faf7f2; }
-  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; }
-  .brand { font-size: 20px; letter-spacing: .08em; text-transform: uppercase; }
-  nav a { margin-left: 24px; color: #57534e; text-decoration: none; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 15px; }
-  .hero { padding: 80px 0 64px; }
-  .hero h1 { font-size: clamp(40px, 7vw, 76px); line-height: 1.02; font-weight: 400; max-width: 820px; }
-  .hero p { margin-top: 24px; max-width: 560px; color: #57534e; font-size: 19px; line-height: 1.6; font-family: -apple-system, "Segoe UI", sans-serif; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; padding-bottom: 72px; }
-  .work { border-radius: 6px; overflow: hidden; background: #fff; }
-  .shot { aspect-ratio: 4 / 3; }
-  .s1 { background: linear-gradient(160deg, #d6c4a8, #8a6f4d); }
-  .s2 { background: linear-gradient(200deg, #9fb7c9, #3d5a73); }
-  .s3 { background: linear-gradient(140deg, #e7b8a2, #a4573e); }
-  .work h3 { padding: 16px 18px 4px; font-weight: 400; font-size: 20px; }
-  .work span { display: block; padding: 0 18px 18px; color: #78716c; font-size: 14px; font-family: -apple-system, "Segoe UI", sans-serif; }
-  footer { border-top: 1px solid #e7e5e4; padding: 32px 0 48px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px;
-    color: #78716c; font-size: 14px; font-family: -apple-system, "Segoe UI", sans-serif; }
-  footer a { color: #1c1917; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #1c1917; background: #faf8f4; }
+  a { color: inherit; }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 28px 0; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .brand { letter-spacing: .32em; font-size: 14px; font-weight: 600; text-transform: uppercase; }
+  nav { display: flex; gap: 26px; font-size: 14px; }
+  nav a { text-decoration: none; color: #57534e; }
+  .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.3fr 1fr; gap: 48px; align-items: end; }
+  h1 { font-size: clamp(38px, 5.6vw, 66px); line-height: 1.05; font-weight: 400; letter-spacing: -0.01em; }
+  .hero p { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #57534e; line-height: 1.7; font-size: 16px; }
+  .grid { display: grid; grid-template-columns: repeat(6, 1fr); grid-auto-rows: 120px; gap: 14px; padding-bottom: 80px; }
+  .shot { border-radius: 4px; position: relative; overflow: hidden; }
+  .shot span { position: absolute; left: 12px; bottom: 10px; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 12px; color: rgba(255,255,255,.88); letter-spacing: .04em; }
+  .a { grid-column: span 3; grid-row: span 3; background: linear-gradient(160deg, #d6c6a8, #8a7354 60%, #3f3527); }
+  .b { grid-column: span 3; grid-row: span 2; background: linear-gradient(200deg, #b8c4c2, #5f6f6c 70%, #2e3a38); }
+  .c { grid-column: span 2; grid-row: span 2; background: radial-gradient(circle at 70% 30%, #f1d9b5, #b07d4f 55%, #5a3a22); }
+  .d { grid-column: span 1; grid-row: span 1; background: linear-gradient(135deg, #e9e2d6, #a39684); }
+  .e { grid-column: span 2; grid-row: span 2; background: linear-gradient(180deg, #2f3e46, #52796f 60%, #cad2c5); }
+  .f { grid-column: span 4; grid-row: span 2; background: linear-gradient(100deg, #e8d5c4, #c9a690 40%, #6d4c41); }
+  section h2 { font-weight: 400; font-size: 34px; margin-bottom: 28px; }
+  .services { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; padding: 8px 0 88px; border-top: 1px solid #e7e5e4; padding-top: 56px; }
+  .services h3 { font-weight: 400; font-size: 22px; margin-bottom: 10px; }
+  .services p { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #57534e; line-height: 1.7; font-size: 15px; }
+  .clients { font-family: -apple-system, "Segoe UI", sans-serif; display: flex; flex-wrap: wrap; gap: 14px 38px; color: #a8a29e; font-size: 15px; letter-spacing: .12em; text-transform: uppercase; padding: 0 0 80px; }
+  .contact { background: #1c1917; color: #f5f5f4; padding: 72px 0; }
+  .contact h2 { color: #fafaf9; }
+  .contact p { font-family: -apple-system, "Segoe UI", Roboto, sans-serif; color: #d6d3d1; line-height: 1.8; }
+  .contact a { color: #fde68a; }
+  footer { background: #1c1917; color: #78716c; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; padding: 0 0 36px; }
+  @media (max-width: 820px) {
+    nav { display: none; } .hero { grid-template-columns: 1fr; padding-top: 40px; }
+    .grid { grid-template-columns: repeat(2, 1fr); grid-auto-rows: 140px; }
+    .a, .b, .c, .d, .e, .f { grid-column: span 2; grid-row: span 1; } .a { grid-row: span 2; }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand">Northlight</div>
-    <nav><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
+    <nav><a href="#work">Work</a><a href="#services">Services</a><a href="#contact">Contact</a></nav>
   </header>
   <section class="hero">
     <h1>Quiet, considered images for brands that like natural light.</h1>
-    <p>Northlight is a small studio for editorial photography, art direction and brand identity. We work with independent makers, hotels and publishers.</p>
+    <p>Northlight is a small studio for editorial photography, art direction and brand identity. We work with independent makers, hotels and publishers, mostly on location and always with daylight.</p>
   </section>
-  <section class="grid" id="work">
-    <article class="work"><div class="shot s1"></div><h3>Linen &amp; Clay</h3><span>Product photography, 2025</span></article>
-    <article class="work"><div class="shot s2"></div><h3>Harbour Hotel</h3><span>Art direction, 2024</span></article>
-    <article class="work"><div class="shot s3"></div><h3>Terracotta Press</h3><span>Identity &amp; editorial, 2024</span></article>
+  <div class="grid" id="work">
+    <div class="shot a"><span>Atelier Morel — spring catalogue</span></div>
+    <div class="shot b"><span>Harbour House hotel</span></div>
+    <div class="shot c"><span>Ceramics for Field &amp; Kiln</span></div>
+    <div class="shot d"></div>
+    <div class="shot e"><span>Coastal issue, No. 14</span></div>
+    <div class="shot f"><span>Linen &amp; Oak — interiors</span></div>
+  </div>
+  <section class="services" id="services">
+    <div><h3>Editorial</h3><p>Stories for magazines and journals: portraits, places and the people who make things by hand.</p></div>
+    <div><h3>Brand imagery</h3><p>Image libraries that stay consistent for years, planned around your seasons and launches.</p></div>
+    <div><h3>Art direction</h3><p>Concepts, casting, styling and set design, so every shoot day ends with pictures you can use.</p></div>
   </section>
-  <footer id="contact">
-    <span>&copy; {{year}} Northlight Studio</span>
-    <span>New projects: <a href="mailto:hello@{{domain}}">hello@{{domain}}</a></span>
-  </footer>
+  <div class="clients"><span>Field &amp; Kiln</span><span>Harbour House</span><span>Linen &amp; Oak</span><span>Atelier Morel</span><span>The Coastal Review</span></div>
 </div>
+<section class="contact" id="contact">
+  <div class="wrap">
+    <h2>Let's plan a shoot</h2>
+    <p>We take on a handful of projects each season. Tell us what you are making and when.<br>
+    <a href="mailto:studio@{{domain}}">studio@{{domain}}</a> &middot; Mon–Fri, 10:00–18:00</p>
+  </div>
+</section>
+<footer><div class="wrap">&copy; {{year}} Northlight Studio. All images on this site are our own work.</div></footer>
 </body>
 </html>

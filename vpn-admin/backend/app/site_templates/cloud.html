@@ -4,56 +4,97 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Stratus Systems — Cloud infrastructure consulting</title>
+<meta name="description" content="We design, migrate and operate cloud platforms for growing product teams.">
 <style>
   * { box-sizing: border-box; margin: 0; }
   body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #0f172a; background: #fff; }
+  a { color: inherit; }
   .wrap { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
-  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; }
+  header { display: flex; align-items: center; justify-content: space-between; padding: 22px 0; gap: 16px; }
   .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 18px; }
   .mark { width: 28px; height: 28px; border-radius: 8px; background: linear-gradient(135deg, #0ea5e9, #6366f1); }
+  nav { display: flex; gap: 26px; font-size: 15px; color: #475569; }
+  nav a { text-decoration: none; }
   .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; background: #0f172a; color: #fff; text-decoration: none; font-size: 15px; font-weight: 500; }
+  .btn.ghost { background: transparent; color: #0f172a; border: 1px solid #cbd5e1; }
   .hero { padding: 72px 0 56px; display: grid; grid-template-columns: 1.2fr 1fr; gap: 48px; align-items: center; }
   .hero h1 { font-size: clamp(36px, 5vw, 56px); line-height: 1.08; letter-spacing: -0.03em; }
   .hero p { margin: 20px 0 28px; font-size: 19px; line-height: 1.6; color: #475569; }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; }
   .panel { border-radius: 18px; padding: 24px; background: #0b1220; color: #cbd5e1; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 14px; line-height: 1.8;
-    box-shadow: 0 30px 60px rgba(15, 23, 42, .25); }
+    box-shadow: 0 30px 60px rgba(15, 23, 42, .25); overflow-x: auto; white-space: nowrap; }
   .ok { color: #4ade80; } .dim { color: #64748b; }
-  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; padding: 32px 0 80px; }
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; padding: 16px 0 56px; }
+  .stats div { padding: 20px; border-radius: 14px; background: #f8fafc; }
+  .stats b { display: block; font-size: 30px; letter-spacing: -0.02em; }
+  .stats span { color: #64748b; font-size: 14px; }
+  h2 { font-size: 30px; letter-spacing: -0.02em; margin-bottom: 24px; }
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; padding-bottom: 72px; }
   .feature { border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; }
+  .feature .ico { width: 36px; height: 36px; border-radius: 10px; background: #eff6ff; color: #2563eb; display: grid; place-items: center; margin-bottom: 14px; }
   .feature h3 { font-size: 18px; margin-bottom: 8px; }
   .feature p { color: #64748b; line-height: 1.6; }
+  .quote { background: #f8fafc; border-radius: 20px; padding: 40px; margin-bottom: 72px; }
+  .quote p { font-size: 22px; line-height: 1.5; letter-spacing: -0.01em; }
+  .quote span { display: block; margin-top: 16px; color: #64748b; }
+  .cta { border-radius: 20px; padding: 48px; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #fff; display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap; margin-bottom: 64px; }
+  .cta h2 { margin: 0; }
+  .cta .btn { background: #fff; color: #0f172a; }
   footer { border-top: 1px solid #e2e8f0; padding: 28px 0 40px; color: #64748b; font-size: 14px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
-  @media (max-width: 800px) { .hero { grid-template-columns: 1fr; } }
+  @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } nav { display: none; } }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
     <div class="brand"><span class="mark"></span> Stratus Systems</div>
+    <nav><a href="#services">Services</a><a href="#clients">Clients</a><a href="#contact">Contact</a></nav>
     <a class="btn" href="mailto:sales@{{domain}}">Talk to an engineer</a>
   </header>
   <section class="hero">
     <div>
       <h1>Infrastructure that stays up while you sleep.</h1>
       <p>We design, migrate and operate cloud platforms for growing product teams: Kubernetes, observability, cost control and 24/7 on-call.</p>
-      <a class="btn" href="mailto:sales@{{domain}}">Book a free architecture review</a>
+      <div class="actions">
+        <a class="btn" href="mailto:sales@{{domain}}">Book a free architecture review</a>
+        <a class="btn ghost" href="#services">What we do</a>
+      </div>
     </div>
-    <div class="panel">
-      <div><span class="dim">$</span> stratus status --all</div>
-      <div><span class="ok">●</span> eu-central &nbsp; 42 nodes &nbsp; healthy</div>
-      <div><span class="ok">●</span> us-east &nbsp;&nbsp;&nbsp; 37 nodes &nbsp; healthy</div>
-      <div><span class="ok">●</span> backups &nbsp;&nbsp;&nbsp; last run 04:00 UTC</div>
-      <div class="dim">uptime (90d): 99.992%</div>
+    <div class="panel" aria-hidden="true">
+      <div><span class="dim">$</span> stratus status --env production</div>
+      <div><span class="ok">●</span> api-gateway &nbsp;&nbsp;&nbsp; 12/12 ready &nbsp; p99 84ms</div>
+      <div><span class="ok">●</span> payments &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 6/6 ready &nbsp;&nbsp; p99 112ms</div>
+      <div><span class="ok">●</span> search &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; 8/8 ready &nbsp;&nbsp; p99 61ms</div>
+      <div><span class="ok">●</span> postgres &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp; primary + 2 replicas</div>
+      <div class="dim">uptime 30d: 99.996% &nbsp;· cost vs last month: −18%</div>
     </div>
   </section>
-  <section class="features">
-    <div class="feature"><h3>Migrations</h3><p>Move from bare metal or another provider with zero-downtime cutovers and tested rollback plans.</p></div>
-    <div class="feature"><h3>Managed Kubernetes</h3><p>Hardened clusters, GitOps delivery and upgrades handled by people who have done it hundreds of times.</p></div>
-    <div class="feature"><h3>Cost optimisation</h3><p>Rightsizing, reservations and clear monthly reports. Most clients save 30% in the first quarter.</p></div>
+  <section class="stats">
+    <div><b>99.99%</b><span>average uptime across clients</span></div>
+    <div><b>−31%</b><span>typical cloud bill after review</span></div>
+    <div><b>4 min</b><span>median on-call response</span></div>
+    <div><b>60+</b><span>platforms migrated since 2015</span></div>
+  </section>
+  <section id="services">
+    <h2>What we do</h2>
+    <div class="features">
+      <div class="feature"><div class="ico">☁</div><h3>Platform engineering</h3><p>Kubernetes clusters, CI/CD and infrastructure as code your team can actually maintain.</p></div>
+      <div class="feature"><div class="ico">◎</div><h3>Observability</h3><p>Metrics, logs and traces wired to alerts that wake the right person, and only when it matters.</p></div>
+      <div class="feature"><div class="ico">↗</div><h3>Migrations</h3><p>From bare metal or another cloud with zero-downtime cutovers and a written rollback plan.</p></div>
+      <div class="feature"><div class="ico">%</div><h3>Cost control</h3><p>Right-sizing, reserved capacity and monthly reports you can show to your CFO.</p></div>
+    </div>
+  </section>
+  <section class="quote" id="clients">
+    <p>"Stratus moved our whole platform in a weekend and our pager has been quiet ever since. It is the best money we spent last year."</p>
+    <span>— Head of Engineering, a European marketplace</span>
+  </section>
+  <section class="cta" id="contact">
+    <h2>Let's look at your setup together.</h2>
+    <a class="btn" href="mailto:sales@{{domain}}">sales@{{domain}}</a>
   </section>
   <footer>
-    <span>&copy; {{year}} Stratus Systems</span>
-    <span>sales@{{domain}}</span>
+    <span>&copy; {{year}} Stratus Systems Ltd.</span>
+    <span>Security: <a href="mailto:security@{{domain}}">security@{{domain}}</a></span>
   </footer>
 </div>
 </body>

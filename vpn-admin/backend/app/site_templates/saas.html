@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fieldnote — Forms and checklists for teams in the field</title>
+<meta name="description" content="Fieldnote replaces paper checklists with mobile forms that work offline and sync when you are back online.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1a1d2e; background: #fff; }
+  a { color: inherit; }
+  .wrap { max-width: 1140px; margin: 0 auto; padding: 0 24px; }
+  header .wrap { display: flex; align-items: center; justify-content: space-between; padding: 20px 24px; gap: 16px; }
+  .brand { display: flex; align-items: center; gap: 9px; font-weight: 700; font-size: 18px; }
+  .brand i { width: 26px; height: 26px; border-radius: 7px; background: #ff6b4a; display: block; transform: rotate(-8deg); }
+  nav { display: flex; gap: 26px; font-size: 15px; color: #5b6075; }
+  nav a { text-decoration: none; }
+  .btn { display: inline-block; padding: 11px 18px; border-radius: 10px; background: #1a1d2e; color: #fff; text-decoration: none; font-weight: 600; font-size: 15px; }
+  .btn.alt { background: #fff1ec; color: #c2410c; }
+  .hero { text-align: center; padding: 72px 0 40px; }
+  .tag { display: inline-block; padding: 6px 12px; border-radius: 99px; background: #fff1ec; color: #c2410c; font-size: 13px; font-weight: 600; }
+  h1 { margin: 20px auto 0; max-width: 16ch; font-size: clamp(38px, 6vw, 64px); line-height: 1.05; letter-spacing: -0.035em; }
+  .hero p { margin: 20px auto 30px; max-width: 600px; font-size: 19px; line-height: 1.6; color: #5b6075; }
+  .actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+  .shot { margin: 56px auto 0; max-width: 900px; border-radius: 18px; background: #f4f5fa; padding: 18px; box-shadow: 0 40px 80px rgba(26,29,46,.12); }
+  .app { background: #fff; border-radius: 12px; display: grid; grid-template-columns: 200px 1fr; min-height: 300px; overflow: hidden; text-align: left; }
+  .side { background: #1a1d2e; color: #a5a9c2; padding: 18px; font-size: 13px; line-height: 2.2; }
+  .side b { color: #fff; }
+  .main { padding: 22px; }
+  .main h4 { font-size: 15px; margin-bottom: 12px; }
+  .check { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid #eef0f6; font-size: 14px; color: #3b3f55; }
+  .check i { width: 18px; height: 18px; border-radius: 5px; border: 2px solid #cfd3e3; display: block; }
+  .check i.on { background: #22c55e; border-color: #22c55e; }
+  .logos { display: flex; justify-content: center; flex-wrap: wrap; gap: 20px 48px; padding: 56px 0; color: #9aa0b8; font-weight: 700; letter-spacing: .02em; }
+  h2 { font-size: 34px; letter-spacing: -0.025em; text-align: center; margin-bottom: 36px; }
+  .feats { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; padding-bottom: 80px; }
+  .feat { border-radius: 16px; padding: 26px; background: #f8f9fc; }
+  .feat h3 { font-size: 18px; margin-bottom: 8px; }
+  .feat p { color: #5b6075; line-height: 1.6; }
+  .pricing { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 18px; padding-bottom: 88px; }
+  .plan { border: 1px solid #e3e6f0; border-radius: 18px; padding: 28px; }
+  .plan.best { border: 2px solid #ff6b4a; }
+  .plan b { display: block; font-size: 40px; letter-spacing: -0.03em; margin: 8px 0 4px; }
+  .plan ul { list-style: none; padding: 0; margin-top: 16px; color: #5b6075; line-height: 2; }
+  .plan li::before { content: "✓  "; color: #22c55e; }
+  footer { border-top: 1px solid #eef0f6; padding: 32px 0 48px; color: #7a7f98; font-size: 14px; }
+  footer .wrap { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  @media (max-width: 760px) { nav { display: none; } .app { grid-template-columns: 1fr; } .side { display: none; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><i></i> Fieldnote</div>
+  <nav><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="mailto:support@{{domain}}">Support</a></nav>
+  <a class="btn" href="mailto:sales@{{domain}}">Request a demo</a>
+</div></header>
+<div class="wrap">
+  <section class="hero">
+    <span class="tag">New: photo annotations and e-signatures</span>
+    <h1>Checklists your field team will actually fill in.</h1>
+    <p>Fieldnote replaces paper forms with fast mobile checklists that work without signal and sync the moment your inspectors are back online.</p>
+    <div class="actions"><a class="btn" href="mailto:sales@{{domain}}">Start a 14-day trial</a><a class="btn alt" href="#features">See how it works</a></div>
+    <div class="shot" aria-hidden="true">
+      <div class="app">
+        <div class="side"><b>Fieldnote</b><br>Inspections<br>Templates<br>Reports<br>Team</div>
+        <div class="main">
+          <h4>Site safety walk — Building C, level 3</h4>
+          <div class="check"><i class="on"></i> Fire exits clear and signed</div>
+          <div class="check"><i class="on"></i> Scaffolding tagged within 7 days</div>
+          <div class="check"><i class="on"></i> PPE station stocked</div>
+          <div class="check"><i></i> Electrical panels locked</div>
+          <div class="check"><i></i> Photo of hoist inspection label</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <div class="logos"><span>NORDBUILD</span><span>Aqualine</span><span>KESTREL FM</span><span>greenway</span><span>MERIDIAN</span></div>
+  <section id="features">
+    <h2>Built for gloves, rain and bad signal</h2>
+    <div class="feats">
+      <div class="feat"><h3>Offline by default</h3><p>Every form, photo and signature is stored on the device and synced later.</p></div>
+      <div class="feat"><h3>Template builder</h3><p>Drag in questions, photos and conditions. Publish to the whole team in seconds.</p></div>
+      <div class="feat"><h3>Instant reports</h3><p>A tidy PDF lands in the client's inbox the moment the inspection is signed.</p></div>
+      <div class="feat"><h3>Audit trail</h3><p>Who changed what and when, kept for seven years for your compliance team.</p></div>
+    </div>
+  </section>
+  <section id="pricing">
+    <h2>Simple pricing</h2>
+    <div class="pricing">
+      <div class="plan"><span>Starter</span><b>9</b><span>per user / month</span><ul><li>Unlimited forms</li><li>PDF reports</li><li>Email support</li></ul></div>
+      <div class="plan best"><span>Team</span><b>19</b><span>per user / month</span><ul><li>Everything in Starter</li><li>Photo annotations</li><li>Integrations &amp; API</li></ul></div>
+      <div class="plan"><span>Enterprise</span><b>Custom</b><span>volume pricing</span><ul><li>SSO &amp; audit exports</li><li>Dedicated manager</li><li>99.9% SLA</li></ul></div>
+    </div>
+  </section>
+</div>
+<footer><div class="wrap"><span>&copy; {{year}} Fieldnote Software</span><span>Terms &middot; Privacy &middot; Status &middot; <a href="mailto:support@{{domain}}">support@{{domain}}</a></span></div></footer>
+</body>
+</html>

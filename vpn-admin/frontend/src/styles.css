@@ -217,6 +217,7 @@ tbody tr:hover { background: var(--bg-hover); }
 .field { display: flex; flex-direction: column; gap: 6px; flex: 1; }
 .field > span, .field-head > span { color: var(--muted); font-size: 12px; }
 .field-row { display: flex; gap: 12px; }
+.field-row > .field { min-width: 0; }  /* an input's own width must not push a narrow card wider */
 .notice { padding: 10px 12px; border-radius: 8px; margin-bottom: 4px; word-break: break-word; }
 .notice-ok { background: rgba(var(--good-rgb), 0.12); color: var(--good); }
 .notice-bad { background: rgba(var(--bad-rgb), 0.12); color: var(--bad); }

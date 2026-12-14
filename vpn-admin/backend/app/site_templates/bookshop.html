@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper Lantern Books — Independent bookshop</title>
+<meta name="description" content="An independent bookshop with a reading room, author evenings and a monthly book club.">
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { font-family: Georgia, "Times New Roman", serif; color: #2b2118; background: #f8f3ea; }
+  a { color: inherit; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  header { border-bottom: 2px solid #2b2118; }
+  header .wrap { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 24px 18px; gap: 16px; flex-wrap: wrap; }
+  .brand { font-size: 30px; font-style: italic; }
+  nav { display: flex; gap: 22px; font-family: -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 14px; text-transform: uppercase; letter-spacing: .1em; }
+  nav a { text-decoration: none; }
+  .hero { padding: 64px 0; display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: center; }
+  h1 { font-size: clamp(36px, 5.4vw, 58px); line-height: 1.08; font-weight: 400; }
+  .hero p { margin-top: 18px; font-size: 19px; line-height: 1.7; color: #5a4a3b; }
+  .shelf { display: flex; align-items: flex-end; gap: 6px; height: 240px; padding: 0 16px; border-bottom: 10px solid #7c5c3e; }
+  .shelf i { display: block; flex: 1; max-width: 34px; border-radius: 3px 3px 0 0; }
+  h2 { font-size: 32px; font-weight: 400; margin-bottom: 24px; }
+  .picks { padding: 24px 0 72px; }
+  .books { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 24px; }
+  .book .cover { aspect-ratio: 2/3; border-radius: 3px 8px 8px 3px; padding: 18px 14px; color: #fff; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 6px 8px 0 rgba(43,33,24,.12); }
+  .book .cover b { font-size: 20px; font-weight: 400; line-height: 1.2; }
+  .book .cover span { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; opacity: .85; }
+  .book p { margin-top: 12px; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 14px; color: #5a4a3b; line-height: 1.5; }
+  .events { background: #2b2118; color: #f8f3ea; padding: 72px 0; }
+  .event { display: grid; grid-template-columns: 90px 1fr auto; gap: 20px; padding: 20px 0; border-top: 1px solid #4a3b2e; align-items: center; }
+  .event .d { font-size: 34px; line-height: 1; }
+  .event .d small { display: block; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: #c9a77c; }
+  .event p { font-family: -apple-system, "Segoe UI", sans-serif; color: #d6c7b1; font-size: 15px; margin-top: 4px; }
+  .event em { font-family: -apple-system, "Segoe UI", sans-serif; font-style: normal; font-size: 13px; color: #c9a77c; white-space: nowrap; }
+  .visit { padding: 72px 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 32px; }
+  .visit h3 { font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; letter-spacing: .14em; text-transform: uppercase; color: #9a6b3f; margin-bottom: 10px; }
+  .visit p { line-height: 1.8; font-size: 17px; }
+  footer { border-top: 2px solid #2b2118; padding: 22px 0 40px; font-family: -apple-system, "Segoe UI", sans-serif; font-size: 13px; color: #7a6a58; }
+  @media (max-width: 780px) { .hero { grid-template-columns: 1fr; } .event { grid-template-columns: 70px 1fr; } .event em { grid-column: 2; } }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand">Paper Lantern Books</div>
+  <nav><a href="#picks">Staff picks</a><a href="#events">Events</a><a href="#visit">Visit</a></nav>
+</div></header>
+<div class="wrap">
+  <section class="hero">
+    <div>
+      <h1>A good book, a warm chair and nobody rushing you.</h1>
+      <p>Paper Lantern is an independent bookshop with a reading room upstairs, author evenings every month and booksellers who will happily talk for an hour about the one you just finished.</p>
+    </div>
+    <div class="shelf" aria-hidden="true">
+      <i style="height:78%;background:#9a3b2b"></i><i style="height:92%;background:#2f4858"></i><i style="height:70%;background:#c9a77c"></i>
+      <i style="height:85%;background:#33658a"></i><i style="height:64%;background:#7c5c3e"></i><i style="height:96%;background:#55423d"></i>
+      <i style="height:74%;background:#86bbd8"></i><i style="height:88%;background:#a44a3f"></i><i style="height:68%;background:#2b2118"></i>
+    </div>
+  </section>
+  <section class="picks" id="picks">
+    <h2>Staff picks this month</h2>
+    <div class="books">
+      <div class="book"><div class="cover" style="background:#2f4858"><b>The Salt Road</b><span>A. Whitcombe</span></div><p>"A slow, beautiful novel about a family of lighthouse keepers." — Ruth</p></div>
+      <div class="book"><div class="cover" style="background:#9a3b2b"><b>Small Gods of the Kitchen</b><span>M. Ferreira</span></div><p>"Recipes and stories from a grandmother's notebook." — Sam</p></div>
+      <div class="book"><div class="cover" style="background:#33658a"><b>Maps of Nowhere</b><span>J. Okafor</span></div><p>"Essays on the places that never made it onto maps." — Iris</p></div>
+      <div class="book"><div class="cover" style="background:#7c5c3e"><b>The Winter Orchard</b><span>L. Brandt</span></div><p>"The book I gave to everyone last Christmas." — Ruth</p></div>
+    </div>
+  </section>
+</div>
+<section class="events" id="events"><div class="wrap">
+  <h2>Upcoming evenings</h2>
+  <div class="event"><div class="d">12<small>Thursday</small></div><div><b>In conversation: writing the sea</b><p>Three novelists on research, boats and getting the weather right.</p></div><em>19:00 &middot; free</em></div>
+  <div class="event"><div class="d">19<small>Thursday</small></div><div><b>Book club: The Salt Road</b><p>Tea, cake and a friendly argument in the reading room.</p></div><em>18:30 &middot; members</em></div>
+  <div class="event"><div class="d">27<small>Friday</small></div><div><b>Poetry open mic</b><p>Five minutes each, sign up at the counter on the night.</p></div><em>20:00 &middot; free</em></div>
+</div></section>
+<div class="wrap">
+  <section class="visit" id="visit">
+    <div><h3>Opening hours</h3><p>Tue–Sat 10:00 – 19:00<br>Sunday 11:00 – 16:00<br>Monday closed</p></div>
+    <div><h3>Address</h3><p>22 Lantern Yard<br>Behind the old market hall</p></div>
+    <div><h3>Orders &amp; questions</h3><p>We order any book in print, usually in two days.<br><a href="mailto:books@{{domain}}">books@{{domain}}</a></p></div>
+  </section>
+</div>
+<footer><div class="wrap">&copy; {{year}} Paper Lantern Books &middot; Independent since 2009</div></footer>
+</body>
+</html>
