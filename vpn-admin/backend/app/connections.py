@@ -471,7 +471,18 @@ def wears_stub(options: dict[str, Any], t: Target) -> bool:
 
 
 STUB_MISSING = ("у сервера нет сайта-заглушки с HTTPS (нужны домен, сертификат Let's Encrypt на него и сайт-заглушка, "
-                "установленные версией 0.55.0 и новее): маскировка под запасной сайт")
+                "установленные версией 0.55.1 и новее): маскировка под запасной сайт")
+STUB_TLS_PORTS = (8443, 9443)  # where the install puts the decoy page's HTTPS: the first one the panel does not take
+
+
+def stub_target(reality: Any) -> bool:
+    """A REALITY target that is the server's own decoy page: by its domain (0.55.1), or on the loopback (0.55.0, which
+    a node refuses)."""
+    if not isinstance(reality, dict):
+        return False
+    host, _, port = str(reality.get("target") or reality.get("dest") or "").rpartition(":")
+    names = [n for n in reality.get("serverNames") or [] if isinstance(n, str)]
+    return host == "127.0.0.1" or (port.isdigit() and int(port) in STUB_TLS_PORTS and host in names)
 
 
 def build(item: dict[str, Any], t: Target, node_id: int) -> dict[str, Any]:
@@ -589,8 +600,7 @@ def build(item: dict[str, Any], t: Target, node_id: int) -> dict[str, Any]:
 
 
 def wears_old_stub(inbound: dict[str, Any]) -> bool:
-    reality = parse_stream(inbound.get("streamSettings")).get("realitySettings")
-    return isinstance(reality, dict) and str(reality.get("target") or "").startswith("127.0.0.1:")
+    return stub_target(parse_stream(inbound.get("streamSettings")).get("realitySettings"))
 
 
 def follow_server(inbound: dict[str, Any], t: Target, old_ip: str) -> bool:
@@ -704,7 +714,7 @@ def _sample_targets() -> list[Target]:
     region = "🇩🇪 Германия, Франкфурт"
     return [Target(server="example", tls_name="vpn.example.com", cert_file="/root/cert/le.crt",
                    key_file="/root/cert/le.key", pin_hex="", stub_html="<html>a</html>", region=region,
-                   stub_tls="127.0.0.1:8443"),
+                   stub_tls="vpn.example.com:8443"),
             Target(server="example", tls_name="", cert_file="/root/cert/panel.crt", key_file="/root/cert/panel.key",
                    pin_hex="ab" * 32, stub_html="<html>b</html>", region=region)]
 
@@ -862,7 +872,7 @@ def _form_of(kind: str, inbound: dict[str, Any]) -> dict[str, Any]:
     reality = stream.get("realitySettings") if isinstance(stream.get("realitySettings"), dict) else {}
     tls = stream.get("tlsSettings") if isinstance(stream.get("tlsSettings"), dict) else {}
     found = {
-        "mask": "stub" if str(reality.get("target") or reality.get("dest") or "").startswith("127.0.0.1:") else None,
+        "mask": "stub" if stub_target(reality) else None,
         "sni": ", ".join(n for n in reality.get("serverNames") or [] if isinstance(n, str))
         if reality else tls.get("serverName"),
         "fingerprint": ((reality.get("settings") or tls.get("settings") or {}) or {}).get("fingerprint"),
@@ -954,6 +964,43 @@ async def _wait_node_ready(xui: XUIClient, node_id: int) -> None:
             raise TemplateError(f"узел не вышел на связь с основной панелью за {NODE_READY_TIMEOUT // 60} минуты"
                                 + (f": {node['lastError']}" if node.get("lastError") else ""))
         await asyncio.sleep(5)
+
+
+NODE_CHECK_WAIT, NODE_CHECK_EVERY = 45, 5
+NODE_REFUSED = "узел не принял подключение"
+
+
+async def _verify_on_node(xui: XUIClient, node_id: int, items: list[dict[str, Any]], log: Any, name: Any) -> None:
+    """The main panel answers "created" before the node has the inbound, and keeps one the node refuses, pushing it
+    again and again: only the node's own list tells. The refusal's reason is in the main panel's log."""
+    if not items:
+        return
+    wanted = {i["tag"].removeprefix(f"n{node_id}-"): i for i in items}
+    deadline = time.time() + NODE_CHECK_WAIT
+    try:
+        node = await xui.v3_node(node_id)
+        while True:
+            present = {i.get("tag") for i in await xui.v3_node_inbounds(node)}
+            for tag in list(wanted):
+                if tag in present:
+                    wanted.pop(tag)["on_node"] = True
+            if not wanted or time.time() > deadline:
+                break
+            await asyncio.sleep(NODE_CHECK_EVERY)
+    except XUIError as exc:
+        log(f"Не удалось проверить, что узел принял подключения: {exc}")
+        return
+    if not wanted:
+        return
+    try:
+        lines = await xui.panel_logs()
+    except XUIError:
+        lines = []
+    for tag, item in wanted.items():
+        reason = next((line.split("remote: ", 1)[-1] for line in reversed(lines) if f'"{item["tag"]}"' in line), "")
+        item["error"] = f"{NODE_REFUSED}{f': {reason}' if reason else ''}"
+        log(f"Подключение {name(item)} (порт {item['port']}): {item['error']}. Основная панель оставила его у себя и "
+            "повторяет отправку; удалите его на странице «Коннекты» или исправьте шаблон и раскатайте заново")
 
 
 def chosen_clients(records: list[dict[str, Any]], users_setting: dict[str, Any]) -> list[dict[str, Any]]:
@@ -1090,7 +1137,7 @@ async def rollout(xui: XUIClient, node_id: int, items: list[dict[str, Any]], tar
         name = f"{fill(item['remark'], item_macros(item, target.macros))} ({KINDS[item['kind']]['title']}, порт {item['port']})"
         try:
             created = await xui.v3_add_inbound(build(item, target, node_id))
-            item.update(inbound_id=created.get("id"), error="")
+            item.update(inbound_id=created.get("id"), tag=created.get("tag") or "", error="")
             log(f"Подключение {name} создано")
             if item["kind"] == "vless_reality" and item["options"].get("mask") == "stub" and not wears_stub(item["options"], target):
                 log(f"Подключение {name}: {STUB_MISSING}")
@@ -1098,6 +1145,9 @@ async def rollout(xui: XUIClient, node_id: int, items: list[dict[str, Any]], tar
             item["error"] = str(exc)
             log(f"Подключение {name} не создано: {exc}")
         save(items)
+    await _verify_on_node(xui, node_id, [i for i in items if i.get("tag") and not i.get("on_node") and not i.get("error")],
+                          log, lambda i: fill(i["remark"], item_macros(i, target.macros)))
+    save(items)
     fresh = [i for i in items if i.get("inbound_id") and not i.get("attached")]
     if not fresh:
         return items

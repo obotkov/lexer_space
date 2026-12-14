@@ -275,6 +275,11 @@ class XUIClient:
     async def v3_node(self, node_id: int) -> dict:
         return await self._call("GET", f"/panel/api/nodes/get/{node_id}") or {}
 
+    async def panel_logs(self, count: int = 200, level: str = "warning") -> list[str]:
+        """The panel's own log, newest last: what it could not push to a node is only there."""
+        logs = await self._call("POST", f"/panel/api/server/logs/{count}", data={"level": level, "syslog": "false"})
+        return [str(line) for line in logs or []]
+
     async def v3_create_api_token(self, name: str, scope: str = "node-admin") -> str:
         """Mint an API token on this panel (3x-ui v3.0.2+); the plaintext is returned only once."""
         row = await self._call("POST", "/panel/api/setting/apiTokens/create",

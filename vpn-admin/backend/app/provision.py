@@ -59,7 +59,6 @@ log = logging.getLogger("vpn-admin.provision")
 
 XUI_IMAGE = "ghcr.io/mhsanaei/3x-ui:latest"
 STUB_IMAGE = "nginx:alpine"
-STUB_TLS_PORTS = (8443, 9443)  # loopback only; the first one the panel does not take
 SSH_KEY_COMMENT = "vpn-admin-setup"
 STEPS = ["create", "boot", "install", "connect", "connections", "retire", "done"]
 IN_PLACE_STEPS = ["rebuild", "boot", "install", "connect", "connections", "retire", "done"]
@@ -381,23 +380,25 @@ esac
 
 def stub_tls_port(p: db.Provision) -> int:
     """Where the decoy page answers HTTPS on the server itself, for REALITY to borrow: not a port the panel takes."""
-    return next(port for port in STUB_TLS_PORTS if port not in (p.port, p.sub_port))
+    return next(port for port in connections.STUB_TLS_PORTS if port not in (p.port, p.sub_port))
 
 
 def _stub_tls_script(p: db.Provision) -> str:
-    """The decoy page over HTTPS with the domain's certificate, on the loopback only: a REALITY inbound that wears the
-    server's own site sends whoever is not its client there, so a check of the server sees a real site with a real
-    certificate for its name. Reported to the admin as a fact; without a domain certificate there is none."""
+    """The decoy page over HTTPS with the domain's certificate: a REALITY inbound that wears the server's own site sends
+    whoever is not its client there, so a check of the server sees a real site with a real certificate for its name.
+    REALITY reaches it by the domain (a node refuses a pushed inbound whose target is a local address), so nginx
+    listens on every address; the firewall keeps the port closed from outside, the server's own traffic to its public
+    address goes over the loopback. Reported to the admin as a fact; without a domain certificate there is none."""
     if not p.site_template or not p.domain:
         return ""
     port = stub_tls_port(p)
     return f"""
-# HTTPS of the decoy page on 127.0.0.1:{port}: what REALITY shows those who are not its clients
+# HTTPS of the decoy page on port {port}: what REALITY shows those who are not its clients
 if [ "$DOMAIN_CERT" = 1 ] && docker ps --format '{{{{.Names}}}}' | grep -qx vpn-stub; then
   stage "Включаю HTTPS у сайта-заглушки для маскировки REALITY"
   cat > /opt/vpn-stub/conf.d/tls.conf <<'NGINX'
 server {{
-    listen 127.0.0.1:{port} ssl;
+    listen {port} ssl;
     http2 on;
     server_name _;
     server_tokens off;
@@ -408,8 +409,8 @@ server {{
 }}
 NGINX
   if docker exec vpn-stub nginx -t >/dev/null 2>&1 && docker exec vpn-stub nginx -s reload && sleep 2 \\
-     && curl -fsS --tlsv1.3 --http2 --resolve "$DOMAIN:{port}:127.0.0.1" "https://$DOMAIN:{port}/" -o /dev/null; then
-    fact "stub_tls=127.0.0.1:{port}"
+     && curl -fsS --tlsv1.3 --http2 --resolve "$DOMAIN:{port}:$IP" "https://$DOMAIN:{port}/" -o /dev/null; then
+    fact "stub_https={port}"
     stage "Сайт-заглушка отвечает по HTTPS (TLS 1.3, HTTP/2) для маскировки REALITY"
   else
     rm -f /opt/vpn-stub/conf.d/tls.conf; docker exec vpn-stub nginx -s reload 2>/dev/null || true
@@ -743,9 +744,9 @@ async def _install_over_ssh(p: db.Provision, fresh: bool) -> None:
                         raise ProvisionError(f"Установка на сервере завершилась с ошибкой (код {status['exit']}). "
                                              f"Конец журнала {NODE_LOG}: {str(tail).strip()[-1500:]}")
                     # what this install set up; a reinstall's job starts with the old server's labels
-                    labels = {k: v for k, v in p.labels.items() if k != "stub_tls"}
-                    if status["facts"].get("stub_tls"):
-                        labels["stub_tls"] = status["facts"]["stub_tls"]
+                    labels = {k: v for k, v in p.labels.items() if k not in ("stub_tls", "stub_https")}
+                    if status["facts"].get("stub_https"):
+                        labels["stub_https"] = status["facts"]["stub_https"]
                     _set(p, labels=labels)
                     finished = True
                 # the chosen keys in, the admin's out: from here on SSH does not let the admin in
@@ -1008,8 +1009,8 @@ async def _step_retire(p: db.Provision) -> None:
 def _busy_ports(p: db.Provision) -> set[tuple[int, str]]:
     """Ports of the node no connection may take: the panel, the subscription and the decoy page."""
     busy = {(p.port, "tcp"), (p.sub_port, "tcp"), (80, "tcp")}
-    if p.labels.get("stub_tls"):  # the decoy page's HTTPS takes the port on the loopback
-        busy.add((int(p.labels["stub_tls"].rpartition(":")[2]), "tcp"))
+    if stub := p.labels.get("stub_https") or p.labels.get("stub_tls", "").rpartition(":")[2]:
+        busy.add((int(stub), "tcp"))  # the decoy page's HTTPS
     return busy
 
 
@@ -1025,7 +1026,8 @@ def _target(p: db.Provision) -> connections.Target:
     return connections.Target(server=p.name, tls_name=p.domain if p.cert_mode == "domain" else "",
                               cert_file=cert, key_file=key, pin_hex=pin, stub_html=_stub_html(p) if p.site_template else "",
                               region=p.labels.get("region") or p.region, ip=p.ip,
-                              stub_tls=p.labels.get("stub_tls", "") if p.cert_mode == "domain" else "")
+                              stub_tls=f"{p.domain}:{p.labels['stub_https']}"
+                              if p.cert_mode == "domain" and p.domain and p.labels.get("stub_https") else "")
 
 
 async def _cdn_names(p: db.Provision) -> None:
